@@ -805,7 +805,7 @@ function bornOn(c){const b={},rr=c.rels;c.nodes.forEach(n=>{if(n.label==='Transf
   rr.filter(r=>r[1]==='EVIDENCED_BY').forEach(r=>{if(b[r[0]]&&!b[r[2]])b[r[2]]=b[r[0]]});return b}
 function visibleAt(d){const s=new Set();cur.nodes.forEach(n=>{const x=G.born[n.id];if(!x||x<=d)s.add(n.id)});return s}
 function verdictOn(d){const c=cur;if(!c.grid||!c.vdates)return c.result.verdict;const cell=c.grid[idxLE(c.vdates,d)][idxLE(c.kdates,d)];return VER[cell[0]]}
-function rpSetup(){G.born=bornOn(cur);G.dates=[...new Set(Object.values(G.born).filter(Boolean))].sort();G.first=sortedT(cur).map(t=>t.effective).sort()[0];
+function rpSetup(){G.born=bornOn(cur);G.dates=[...new Set([...Object.values(G.born),...sortedT(cur).map(t=>t.recorded)].filter(d=>d&&d<=cur.as_of))].sort();/* signing and filing dates: the verdict can change on either */G.first=sortedT(cur).map(t=>t.effective).sort()[0];
   const r=$('rprange');r.max=G.dates.length;r.value=G.dates.length;$('rpdate').textContent='today';$('rpbtn').textContent='▶ Replay the history'}
 function rpGo(i){walkClear();G.prev=G.t;if(i>=G.dates.length){G.t=null;G.prev=null;$('rpdate').textContent='today';$('rprange').value=G.dates.length;labDraw();return}
   G.t=i;$('rprange').value=i;$('rpdate').textContent=G.dates[i];labDraw();follow()}

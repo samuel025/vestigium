@@ -1,12 +1,16 @@
 # Vestigium
 
-**Would you buy this property?** Every document can look in order, and a summary can say the title is clear, while one sale years ago was never valid. Vestigium rebuilds the ownership history as a **Relate graph**, checks every past sale against the evidence it needed *at the time*, and tells you exactly where the chain breaks, which record proves it, and which later owners it affects. When a record is missing, it says so instead of guessing. **It works the same way for used vehicles**: is the seller the titled owner, was the lender paid off, did a salvage brand quietly disappear, does the odometer run backwards?
+**Would you buy this property?** Every document can look in order, and a summary can say the title is clear, while one sale years ago was never valid: signed by an agent whose power of attorney had expired, by someone who never owned it, or over a mortgage nobody released. Everyone who bought after that inherited the problem.
+
+Vestigium rebuilds the ownership history as a **Relate graph**, checks every past sale against the evidence it needed *at the time*, and tells you exactly **where the chain breaks, which record proves it, and which later owners it affects**. When a record is missing, it says so instead of guessing. It works the same way for **used vehicles**: is the seller the titled owner, was the lender paid off, did a salvage brand quietly disappear, does the odometer run backwards?
+
+**For** buyers and their lawyers, title examiners, lenders checking collateral, and car dealers checking a trade-in: anyone who has to answer *"can this seller actually sell?"* from a pile of documents.
 
 **▶ Try it, no install: [vestigium-demo.vercel.app](https://vestigium-demo.vercel.app/)** · [open a 60-second investigation](https://vestigium-demo.vercel.app/app.html?case=prop-014) · built on [Relate by Neo4j](https://relatedb.ai)
 
 ![Vestigium checking a chain: three links pass, the fourth breaks](docs/img/landing.png)
 
-> **The AI reads. The rules decide.** A language model may read documents into facts, and shows you everything it read. It never judges. Every verdict comes from 18 named Cypher rules on a Relate graph: the same records always give the same answer, and every answer points at the exact text behind it.
+> **The AI reads. The rules decide.** A language model may read documents into facts, and shows you everything it read. It never judges. Every verdict comes from 18 named Cypher rules on a Relate graph, plus any [rule pack](docs/rules.md#your-own-rules-rule-packs-for-a-jurisdiction) for your jurisdiction: the same records always give the same answer, and every answer points at the exact text behind it.
 
 ### The evidence, in one table
 
@@ -33,11 +37,13 @@ Open the [demo case](https://vestigium-demo.vercel.app/app.html?case=prop-014): 
 4. **What else does it break?** Seven later owners bought through T5. Their sales look clean; their title still rests on a broken one.
 5. **What could you have known?** T5 was signed on 1 May and filed on 4 May. Anyone checking the register in between was told the chain was **clean**. Vestigium answers both questions: what was *true*, and what could be *known*.
 6. **What would fix it?** A ratification by the seller, tested on a throwaway copy of the graph: the verdict turns clean.
+7. **Watch it happen.** *Replay the history* grows the graph sale by sale. On 1 May 2019 T5 appears and the verdict still reads CLEAN, because nobody has filed it yet; on 4 May it reaches the register and turns DEFECTIVE. *Show the damage* then sends a shockwave through the seven sales built on it.
 
 ![A finding, its minimal proof and the exact passages](docs/img/app-proof.png)
 
 ## What makes it different
 
+- **It reads whatever you have.** Paste deeds and liens in any wording, or upload a PDF or a phone photo. A Gemini reader copies the facts into the graph and shows you every one it read; each scan is read twice, and any record where the two reads disagree is flagged for a human. Nothing unreadable is ever called clean.
 - **It investigates authority, not just documents.** Most broken chains break where someone signs *for* the owner. Five rules check the power of attorney the way a title examiner would, each as a graph pattern (`GRANTED_BY` must point at the seller; `REVOKED_BY` must not predate the signing, *as known on the date you ask*). [The rules →](docs/rules.md)
 - **Property and vehicles, one engine.** 12 property rules (chain, double sale, unreleased mortgage, five authority checks, gaps) and 6 vehicle rules (titled owner, unreleased lien, a salvage brand dropped from a later title, an odometer that goes backwards, gaps). Same graph model, same verdicts, same proof trail.
 - **Your jurisdiction's law, as Cypher, not code.** Title law varies by state and country, so a legal team can add a **rule pack**: a reviewable TOML file that extends the built-in rules, switches off any that do not apply, and adds its own Cypher checks (e.g. *a deed not recorded within 90 days is void*). Packs are validated on a read-only Relate store when they load, and their findings get the full proof trail. [Rule packs →](docs/rules.md#your-own-rules-rule-packs-for-a-jurisdiction)
@@ -45,7 +51,8 @@ Open the [demo case](https://vestigium-demo.vercel.app/app.html?case=prop-014): 
 - **It keeps two kinds of time.** Every fact has the date it took effect and the date it reached the register. Two controls and a verdict grid show the difference, which is exactly where buyers get caught out.
 - **It says "I don't know" when it doesn't.** A missing record gives *inconclusive*, names the missing record, and accuses no one.
 - **It proves things minimally.** Each finding comes with the smallest set of records it rests on (on average 1.8 of 10.3), and with the record that would fix it.
-- **You can see the graph.** Every rule's exact Cypher with the rows it returns, a walk along the chain, and *remove a relationship* to watch the verdict change. Your own queries run on a store opened with Relate's `read_only=True`, so Relate itself refuses any write.
+- **You can step inside the graph.** Hover a node to light up its neighbours, drag the graph apart, replay the history with the verdict changing live, send a shockwave through the damage, walk the chain link by link, or *remove a relationship* and watch the engine react. Every rule's exact Cypher sits beside it with the rows it returns; edit it and run your own on a store opened with Relate's `read_only=True`, so Relate itself refuses any write.
+- **It plugs into your AI assistant.** An MCP server lets Claude (or any MCP client) hand Vestigium a dossier: the assistant reads, Vestigium's rules decide, and every cited record comes back word for word.
 
 ## Why Relate
 
@@ -65,13 +72,21 @@ WHERE later.effective <= date($as_of) AND later.recorded <= date($known)
 RETURN DISTINCT later.id
 ```
 
-Each case lives in its own in-memory Relate graph. *What would fix it* copies the graph into a throwaway instance and adds a hypothetical record. The demo store is one persistent file, `vestigium.rl`, that anyone can open with a Relate client.
+What Relate gives the project, concretely:
+
+- **One embedded graph per case, no server.** Each investigation is its own in-memory Relate graph, so thousands of test cases run side by side without a server and never touch each other.
+- **Cheap copies for "what if".** *What would fix it* copies the graph into a throwaway instance, adds a hypothetical record (a release, a ratification, a missing deed) and reruns every rule.
+- **Read-only stores as a safety guarantee.** User queries, and every rule in a custom rule pack, run on a store opened with `read_only=True`: a write is refused by Relate, not by a keyword filter.
+- **Real openCypher.** Nested `EXISTS { }` subqueries, pattern comprehensions for evidence, variable-length `FOLLOWS*` walks and date arithmetic (`duration('P90D')`), which is what lets a legal team write a rule pack without Python.
+- **A file anyone can open.** The demo store is one persistent file, [`vestigium.rl`](vestigium.rl).
+
+![The graph lab: hover a sale to see its neighbours and the rule that fired; replay the history; show the damage](docs/img/graph-lab.png)
 
 ```mermaid
 flowchart LR
   D["Documents<br/>paste · PDF · photo"] --> R["Reader<br/>copies facts, never judges"]
   R --> G[("Relate graph<br/>Asset · Party · Transfer · Claim<br/>Authority · Document · Passage")]
-  G --> E["Rule engine<br/>18 named Cypher checks"]
+  G --> E["Rule engine<br/>18 named Cypher checks<br/>+ your rule pack"]
   E --> V{"Verdict"}
   V --> C["clean"]
   V --> X["defective<br/>+ rule · sale · proof<br/>+ later sales affected"]
@@ -135,7 +150,7 @@ The rules never let a real break through; the AI reads messy names better but mi
 
 ## How to use it
 
-**In your browser.** Open [the app](https://vestigium-demo.vercel.app/app.html) and follow the **Investigate** buttons. Switch between **Property**, **Vehicle** and **Real** (anonymised real deeds), or pick a case from the *Power of attorney, in depth* and *Hard tier* groups. Press **?** for a guide to every panel.
+**In your browser.** Open [the app](https://vestigium-demo.vercel.app/app.html) and follow the **Investigate** buttons. Switch between **Property**, **Vehicle** and **Real** (anonymised real deeds), or pick a case from the *Power of attorney, in depth* and *Hard tier* groups. In the graph: hover, drag, **▶ Replay the history**, **Show the damage**, **F** for full screen. Press **?** for a guide to every panel.
 
 **On your own documents.**
 
@@ -145,6 +160,8 @@ uv sync                                  # Python 3.12+
 cp .env.example .env                     # optional: a free GEMINI_API_KEY to read messy text, PDFs and photos
 uv run python -m vestigium.serve         # then open http://127.0.0.1:8000/app.html → Paste or upload
 ```
+
+**With your jurisdiction's rules.** Write a [rule pack](docs/rules.md#your-own-rules-rule-packs-for-a-jurisdiction) (TOML + Cypher, no Python), then `uv run python -m vestigium.packs check packs/example-state.toml` shows every verdict it changes, and `uv run python -m vestigium.cli hard-008 --rules packs/example-state.toml` runs one case under it.
 
 **From your own AI assistant (MCP).** `claude mcp add vestigium -- uv run --directory /path/to/vestigium python -m vestigium.mcp_server`, then ask it to check a dossier. Your assistant reads; Vestigium's rules decide. [Details →](docs/using-it.md)
 
