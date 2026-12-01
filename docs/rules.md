@@ -32,3 +32,37 @@ changing it. Across the 70 findings in the 80 cases the proof averages **1.8 rec
 It also audited our own citations and found a real bug: in **33 of 70 findings** the rule's cited evidence left out a record the proof needs (for example a death-before-signing finding cited the deed but not the death
 certificate; a lien finding cited the mortgage but not the sale it clouds). The rules now cite every record their proof rests on, and `tests/test_proof.py` checks that each proof is sufficient, minimal, and fully cited.
 (The recorded agent runs predate this fix; the agents' answers were scored on verdicts and valid citations, which it does not change.)
+
+## Your own rules: rule packs for a jurisdiction
+
+Title law differs from state to state and country to country, so the rules cannot be one fixed list. A **rule pack** is a plain TOML file that a legal team can write, review and keep under version control like any other document, with **no Python**: it extends the built-in `property` or `vehicle` rules, can switch off built-in rules that do not apply locally, and adds its own, each as one Cypher query. [`packs/example-state.toml`](../packs/example-state.toml) is a worked example for a fictional "State of Example":
+
+```toml
+name = "example-state"
+extends = "property"          # start from the 12 built-in property rules
+disable = []                  # e.g. ["PROP-DEATH"] where a built-in rule does not apply
+
+[[rule]]
+id = "EX-LATE-RECORDING"
+kind = "defect"               # "defect" proves a sale invalid; "gap" means a record is missing
+text = "Deed recorded more than 90 days after signing"
+cypher = '''
+MATCH (t:Transfer)-[:MOVES]->(:Asset {id:$asset}), (g:Party)-[:FROM]->(t)
+WHERE t.effective <= date($as_of) AND t.recorded <= date($known)
+  AND t.recorded > t.effective + duration('P90D')
+RETURN t.id AS transfer, '...' AS detail, [(t)-[:EVIDENCED_BY]->(ps:Passage) | ps.id] AS evidence
+'''
+```
+
+Its second rule, `EX-AGENT-AFFIDAVIT`, is a *gap* rule: a sale signed by an agent needs a recorded affidavit that the power of attorney was still in force, and without one the verdict is *inconclusive* and names the missing affidavit.
+
+```bash
+uv run python -m vestigium.packs check packs/example-state.toml           # validate, and see which verdicts change
+uv run python -m vestigium.cli hard-008 --rules packs/example-state.toml  # one case under the pack
+```
+
+Custom findings are first-class: they get the same verdict, rule id, cited passages, *later sales affected* walk and two-dates timeline as the built-in rules. Under the example pack, 14 of the 118 demo property cases change verdict (8 become defective through a late recording, 6 inconclusive for want of an affidavit).
+
+**Checked when the pack loads, not halfway through an investigation.** Every custom rule is test-run on a real case held in a store opened with Relate's `read_only=True`, so a rule that tries to write is refused by Relate itself. A rule that does not parse, does not return the required columns (`transfer`, `detail`, `evidence`, and `missing` for a gap), reuses a built-in id, or switches off a rule that does not exist is rejected with a message saying which and why (`tests/test_packs.py`).
+
+**The built-in rules never change.** A pack is registered next to them under its own name, so `rules.py` and `engine.py` keep the fingerprints recorded when the rules were frozen for the hard tier, and every published benchmark number still refers to exactly the same rules.

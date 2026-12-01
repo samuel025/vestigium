@@ -40,6 +40,7 @@ Open the [demo case](https://vestigium-demo.vercel.app/app.html?case=prop-014): 
 
 - **It investigates authority, not just documents.** Most broken chains break where someone signs *for* the owner. Five rules check the power of attorney the way a title examiner would, each as a graph pattern (`GRANTED_BY` must point at the seller; `REVOKED_BY` must not predate the signing, *as known on the date you ask*). [The rules →](docs/rules.md)
 - **Property and vehicles, one engine.** 12 property rules (chain, double sale, unreleased mortgage, five authority checks, gaps) and 6 vehicle rules (titled owner, unreleased lien, a salvage brand dropped from a later title, an odometer that goes backwards, gaps). Same graph model, same verdicts, same proof trail.
+- **Your jurisdiction's law, as Cypher, not code.** Title law varies by state and country, so a legal team can add a **rule pack**: a reviewable TOML file that extends the built-in rules, switches off any that do not apply, and adds its own Cypher checks (e.g. *a deed not recorded within 90 days is void*). Packs are validated on a read-only Relate store when they load, and their findings get the full proof trail. [Rule packs →](docs/rules.md#your-own-rules-rule-packs-for-a-jurisdiction)
 - **It follows the damage.** One broken sale is not the end of it: a graph walk along `FOLLOWS` marks every later sale whose chain of title passes through it.
 - **It keeps two kinds of time.** Every fact has the date it took effect and the date it reached the register. Two controls and a verdict grid show the difference, which is exactly where buyers get caught out.
 - **It says "I don't know" when it doesn't.** A missing record gives *inconclusive*, names the missing record, and accuses no one.
@@ -147,7 +148,7 @@ uv run python -m vestigium.serve         # then open http://127.0.0.1:8000/app.h
 
 **From your own AI assistant (MCP).** `claude mcp add vestigium -- uv run --directory /path/to/vestigium python -m vestigium.mcp_server`, then ask it to check a dossier. Your assistant reads; Vestigium's rules decide. [Details →](docs/using-it.md)
 
-**Check our claims.** `uv run pytest -q` (78 tests, no network) · `uv run python -m vestigium.bench --arms D --split hard` · `uv run python -m vestigium.philly fetch --n 10000 && uv run python -m vestigium.philly`
+**Check our claims.** `uv run pytest -q` (89 tests, no network) · `uv run python -m vestigium.bench --arms D --split hard` · `uv run python -m vestigium.philly fetch --n 10000 && uv run python -m vestigium.philly`
 
 <details><summary><b>Words you will see</b></summary>
 
@@ -170,7 +171,7 @@ uv run python -m vestigium.serve         # then open http://127.0.0.1:8000/app.h
 - **Vehicles are tested on synthetic cases only** (20 held out, plus the fresh-seed and invariance checks): the hard tier, the independent author and the real records are all property.
 - **Small samples, small models:** 40 + 40 held-out cases and 48 independent ones, on free-tier Gemini and Gemma; the own-Cypher arm ran on Gemini only (Gemma's free tier was overloaded).
 - **Scans are tested on synthetic pages:** clean PDFs and phone photos read perfectly; poor photos are right 95–97.5% of the time, and a misread both reads share still gets through.
-- **Not legal advice.** The rules are generic and the jurisdiction is fictional.
+- **Not legal advice.** The built-in rules are generic and the jurisdiction is fictional; real local law belongs in a [rule pack](docs/rules.md#your-own-rules-rule-packs-for-a-jurisdiction), written and reviewed by people who know it.
 
 [All limitations →](docs/benchmark.md#limitations--please-read)
 

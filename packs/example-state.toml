@@ -1,0 +1,42 @@
+# An example rule pack for a fictional jurisdiction, the "State of Example".
+# It shows how a legal team adds local law as plain Cypher, without touching Vestigium's code.
+# Illustrative only: these are not the laws of any real place.
+#
+#   uv run python -m vestigium.packs check packs/example-state.toml
+#   uv run python -m vestigium.cli prop-014 --rules packs/example-state.toml
+#
+# Each rule's Cypher receives $asset, $as_of (legally true on) and $known (what the register showed that day),
+# and returns one row per problem with the columns: transfer, detail, evidence (and missing, for a "gap" rule).
+
+name = "example-state"
+extends = "property"          # start from the 12 built-in property rules
+disable = []                  # e.g. ["PROP-DEATH"] where a built-in rule does not apply
+
+[[rule]]
+id = "EX-LATE-RECORDING"
+kind = "defect"               # "defect" proves a sale invalid; "gap" means a record is missing
+text = "Deed recorded more than 90 days after signing"
+cypher = '''
+MATCH (t:Transfer)-[:MOVES]->(:Asset {id:$asset}), (g:Party)-[:FROM]->(t)
+WHERE t.effective <= date($as_of) AND t.recorded <= date($known)
+  AND t.recorded > t.effective + duration('P90D')
+RETURN t.id AS transfer,
+       'Signed ' + toString(t.effective) + ' but recorded ' + toString(t.recorded) +
+       ': the State of Example voids a deed not recorded within 90 days' AS detail,
+       [(t)-[:EVIDENCED_BY]->(ps:Passage) | ps.id] AS evidence
+'''
+
+[[rule]]
+id = "EX-AGENT-AFFIDAVIT"
+kind = "gap"
+text = "Sale by an agent without an affidavit that the power of attorney was still in force"
+fix_type = "affidavit"
+cypher = '''
+MATCH (t:Transfer)-[:MOVES]->(:Asset {id:$asset}), (t)-[:ACTED_UNDER]->(au:Authority)
+WHERE t.effective <= date($as_of) AND t.recorded <= date($known)
+  AND NOT EXISTS { (t)-[:SUPPORTED_BY]->(d:Document {kind:'affidavit'}) WHERE d.recorded <= date($known) }
+RETURN t.id AS transfer,
+       'Signed by ' + coalesce(au.agent, 'an agent') + ' under ' + au.id + ', with no affidavit on file' AS detail,
+       'an affidavit by the agent that ' + au.id + ' was still in force on ' + toString(t.effective) AS missing,
+       [(t)-[:EVIDENCED_BY]->(ps:Passage) | ps.id] + [(au)-[:EVIDENCED_BY]->(ps:Passage) | ps.id] AS evidence
+'''
