@@ -36,7 +36,7 @@ select,button{font:inherit;color:var(--tx)}
 .seg button:hover{color:var(--hi)}.seg button.on{background:var(--chip);color:var(--hi);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 select{background:rgba(255,255,255,.05);border:0;box-shadow:0 0 0 1px var(--line);border-radius:10px;padding:8px 12px;font:500 13px var(--sans);max-width:380px;cursor:pointer}
 select:hover{box-shadow:0 0 0 1px var(--edge)}
-nav select{flex:0 1 380px;min-width:0}@media(max-width:700px){nav select{flex:1 1 100%}}
+nav select{flex:0 1 230px;min-width:0}@media(max-width:700px){nav select{flex:1 1 100%}}
 .btn{background:#e6e6e6;color:#2a2b2c;border:0;border-radius:8px;padding:8px 14px;font-weight:500;font-size:13px;cursor:pointer;
  box-shadow:rgba(0,0,0,.5) 0 0 0 2px,rgba(255,255,255,.16) 0 0 12px,rgba(0,0,0,.2) 0 -1px .4px inset,#fff 0 1px .4px inset;transition:transform .08s,background .15s}
 .btn:hover{background:#fff}.btn:active{transform:translateY(1px)}.btn:disabled{opacity:.5}
@@ -265,14 +265,28 @@ body.gfs{overflow:hidden}
 #help p,#help li{font-size:14px;color:var(--tx);line-height:1.55}#help ol,#help ul{padding-left:20px;margin:6px 0}
 #help .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 #help .x{position:sticky;top:0;float:right}
+.navl.on{color:var(--hi)}nav .navl{white-space:nowrap}nav{gap:10px}.navl{cursor:pointer}
+.gostep{display:inline-flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;border-radius:9999px;background:var(--hi);color:#0a0a0a;font-size:13.5px;font-weight:600;cursor:pointer;border:0;transition:transform .1s,box-shadow .2s}.gostep:hover{box-shadow:0 0 0 3px rgba(255,255,255,.18)}.gostep:active{transform:translateY(1px)}
+.gostep i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#0a0a0a;color:var(--hi);display:flex;align-items:center;justify-content:center;font-size:11px}
+.tourbtn{margin-left:auto}
+#tour{position:fixed;left:50%;bottom:18px;transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:60;width:min(720px,calc(100vw - 28px));background:rgba(17,18,20,.96);backdrop-filter:blur(10px);border-radius:16px;box-shadow:var(--key),0 18px 50px rgba(0,0,0,.6);padding:14px 16px;display:flex;gap:14px;align-items:center;transition:opacity .25s,transform .25s}
+#tour.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#tour .tn{font:600 11px var(--mono);color:var(--hi);letter-spacing:.06em;white-space:nowrap}#tour .tt{flex:1;min-width:0}#tour .tt b{display:block;font-size:14.5px;margin-bottom:2px}#tour .tt span{font-size:13px;color:var(--mut);line-height:1.45}
+#tour .btn,#tour .btn2{white-space:nowrap}
+details.more{margin:10px 2px 0}details.more>summary{cursor:pointer;font:500 12px var(--mono);color:var(--mut);list-style:none;display:inline-block;padding:4px 10px;border-radius:9999px;background:var(--well);box-shadow:0 0 0 1px var(--line)}details.more>summary::-webkit-details-marker{display:none}details.more[open]>summary{color:var(--hi)}
+.tab.moretab{font-style:italic}
+section[id],.card[id]{scroll-margin-top:84px}
 .livebadge{font-size:11.5px;color:var(--mut,#9aa3b2);padding:6px 2px 8px}.livebadge b{color:var(--hi,#7ee0c3)}.livebadge .ok{color:#7ee0c3}.livebadge .no{color:#ff8a80}
 </style></head><body>
 <div class="atmo"><i class="b1"></i><i class="b2"></i><i class="c1"></i></div>
 <div class="wrap">
 <nav>
   <a class="brand" href="index.html" title="Back to the overview"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1.5" y="6.5" width="7" height="9" rx="2" fill="none" stroke="#e6e6e6" stroke-width="1.5"/><rect x="13.5" y="6.5" width="7" height="9" rx="2" fill="none" stroke="#e6e6e6" stroke-width="1.5"/><path d="M9.6 14.2L12.4 7.8" stroke="#ff6363" stroke-width="1.8" stroke-linecap="round"/></svg>Vestigium</a>
-  <a class="navl" href="index.html">Overview</a>
-  <a class="navl" href="#graphcard">Graph</a>
+  <a class="navl" data-sec="top" href="#top">Verdict</a>
+  <a class="navl" data-sec="graphcard" href="#graphcard">Graph</a>
+  <a class="navl" data-sec="cysec" href="#cysec">Cypher</a>
+  <a class="navl" data-sec="timecard" href="#timecard">Time</a>
+  <a class="navl" data-sec="racecard" href="#racecard">Evidence</a>
   <span class="sp"></span>
   <div class="seg"><button id="pp" class="on">Property</button><button id="pv">Vehicle</button><button id="pr" title="Real public NYC deeds, anonymised">Real</button></div>
   <select id="pick" aria-label="Choose a case"></select>
@@ -293,7 +307,7 @@ body.gfs{overflow:hidden}
   <div id="dex"></div>
 </section>
 
-<div class="newbie" id="newbie" hidden><span>New here? <b>Vestigium checks every sale in a property's history</b> and shows where the chain breaks. The guide explains each panel in 30 seconds.</span><span class="sp"></span><button class="btn" id="newbie-go">Show me how</button><button class="btn2" id="newbie-x">Dismiss</button></div>
+<div class="newbie" id="newbie" hidden><span>New here? <b>Vestigium checks every sale in a property's history</b> and shows where the chain breaks. A 60-second tour walks you through it.</span><span class="sp"></span><button class="btn" id="newbie-go">Take the 60-second tour</button><button class="btn2" id="newbie-x">Dismiss</button></div>
 <div id="help" role="dialog" aria-modal="true" aria-label="How to use this page"><div class="sheet">
   <button class="btn2 x" id="help-x" aria-label="Close">Close</button>
   <h2>How to use this page</h2>
@@ -318,7 +332,7 @@ body.gfs{overflow:hidden}
   <li><b>Power of attorney</b>: permission for someone to sign for the owner, valid only between set dates.</li><li><b>Recorded</b>: the date a deed reached the public register.</li></ul>
   <p style="color:var(--mut);margin-top:18px">The AI never decides: the rules do, and the same records always give the same answer. Nothing here is legal advice.</p>
 </div></div>
-<div class="case">
+<div class="case" id="top">
   <div><span class="eyebrow" id="ceyebrow">Case</span><h1 id="ctitle"></h1><div class="sub" id="csub"></div><div class="qa" id="qa"></div></div>
   <div class="vbox"><div id="verdict"></div><div id="warns"></div></div>
 </div>
@@ -331,7 +345,10 @@ body.gfs{overflow:hidden}
   <button class="gstep" id="g3"><i>5</i>What could you have known?</button>
   <button class="gstep" id="g4"><i>6</i>What would fix it?</button>
   <button class="gstep" id="g5"><i>7</i>Break a link in the graph</button>
+  <button class="gostep" id="gR" title="Executes the rule's Cypher on Relate WebAssembly in this tab"><i>▶</i>Run it live on Relate</button>
+  <button class="btn2 tourbtn" id="tourgo">Take the 60-second tour</button>
 </div>
+<div id="tour" role="dialog" aria-label="Guided tour"><span class="tn" id="tn"></span><div class="tt"><b id="tt1"></b><span id="tt2"></span></div><button class="btn2" id="tback">Back</button><button class="btn" id="tnext">Next</button><button class="btn2" id="tx" aria-label="Close the tour">✕</button></div>
 
 <div class="grid">
   <div class="card a-chain" id="chaincard">
@@ -348,25 +365,27 @@ body.gfs{overflow:hidden}
   </div>
 
   <div class="card a-graph" id="graphcard"><div id="lab">
-    <h2>The graph itself <small>Relate · openCypher · a throwaway in-memory copy of this case</small></h2>
-    <p class="hint">Every record is a node and every link is a relationship. The rules are plain Cypher queries over this graph. Hover anything to see its neighbours, drag it around, replay the history as it grew, or delete a relationship and watch the engine react.</p>
+    <h2>The ownership graph <small>this case as Relate stores it</small></h2>
+    <p class="hint">Every record is a node, every link a relationship. Hover to see neighbours, <b>Replay</b> to watch it grow, or remove a link and watch the verdict change.</p>
     <div class="labtop"><span id="labverdict"></span><span class="sp"></span><button id="walkbtn" class="btn2">Walk the chain</button><button id="dmgbtn" class="btn2" hidden>Show the damage</button><select id="rmsel" aria-label="Remove a relationship"></select><button id="rmgo" class="btn2">Remove it</button></div>
     <div class="gstage"><div class="gtools" role="toolbar" aria-label="Graph view"><button id="gzo" title="Zoom out (−)">−</button><button id="gzi" title="Zoom in (+)">+</button><button id="gfit" title="Reset the view and the layout (0)">⟲</button><button id="gfs" title="Full screen (F)">⛶</button></div>
       <div class="svgwrap" tabindex="0" aria-label="Ownership graph. Arrow keys step through the sales, Enter walks the chain, F for full screen."><div id="labsvg"></div></div><div id="labtip" role="status"></div></div>
     <div class="replay"><button id="rpbtn" class="btn2">▶ Replay the history</button><input type="range" id="rprange" min="0" max="0" value="0" aria-label="Date"><span class="rd" id="rpdate">today</span></div>
+    <details class="more"><summary>Legend &amp; keyboard shortcuts</summary>
     <div class="ghint">Hover to light up a node's neighbours · drag nodes to rearrange · drag the background to pan · <kbd>Ctrl</kbd>+scroll or <kbd>+</kbd><kbd>−</kbd> to zoom · <kbd>←</kbd><kbd>→</kbd> step through the sales · <kbd>Enter</kbd> walk · <kbd>F</kbd> full screen</div>
     <div class="legend"><span><b>FOLLOWS</b> transfer to the one before</span><span><b>FROM / TO</b> seller, buyer</span><span><b>ACTED_UNDER</b> signing authority</span><span><b>MOVES</b> asset</span><span><b>EVIDENCED_BY</b> source text (small squares)</span><span><b>coral</b> defect · <b>amber</b> gap · <b>dashed</b> rests on a broken sale</span><span><b>moving dots</b> title passing from owner to owner (red once it is tainted)</span></div>
+    </details>
     <div class="inspect" id="labinsp"></div>
     <div class="walklog" id="walklog"></div>
     <div class="labres" id="labres"></div>
-    <div class="cy"><h2>Cypher <small>the exact query the engine runs. Edit it and run your own: it runs on Relate in your browser. Click a row to light it up in the graph.</small></h2>
+    <div class="cy" id="cysec"><h2>Run the rule on Relate <small>pick a rule, read its Cypher, edit it, press Run. It executes in your browser; click a row to light it up in the graph.</small></h2>
       <div class="tabs" id="cytabs"></div>
       <div class="cygrid"><div><textarea class="cyin" id="cyin" spellcheck="false" aria-label="Cypher query"></textarea><div class="cymeta" id="cymeta"></div></div><div class="cyres" id="cyres"></div></div>
     </div>
   </div></div>
 
   <div class="card a-time" id="timecard">
-    <h2>Two kinds of time <small>what had happened · what was on file</small></h2>
+    <h2>Two kinds of time <small>true on the day it was signed · known on the day it was filed</small></h2>
     <p class="hint">A sale is <b>legally true</b> from the day it is signed, but an investigator can only <b>know</b> about it once the deed reaches the public register, often weeks later. Vestigium keeps both dates for every fact, so it can answer either question.</p>
     <div class="tt2">
       <div class="ttc">
@@ -384,11 +403,11 @@ body.gfs{overflow:hidden}
   </div>
 
   <div class="card a-agents" id="racecard">
-    <h2>Does an AI agent need the engine? <small>recorded runs, held-out set</small></h2><p class="hint">A documents-only agent next to one that can call the rule engine. Replay the second one step by step.</p>
+    <h2>Evidence: does an AI agent need the engine? <small>recorded runs, held-out set</small></h2><p class="hint">A documents-only agent next to one that can call the rule engine. Replay the second one step by step.</p>
     <div class="row" id="race"></div><div class="tools"><button id="trbtn" class="btn2" hidden>Replay the investigation</button></div><div id="trace"></div>
   </div>
 
-  <div class="card a-bench">
+  <div class="card a-bench" id="benchcard">
     <h2>Does the graph help? <small>held-out benchmark · 40 cases · same model, same evidence</small></h2><p class="hint">A graph on its own did not help. A graph plus deterministic checks did.</p><div id="bench"></div>
   </div>
 </div>
@@ -443,6 +462,29 @@ function authChecks(c,rr,tn){const au=rr.find(r=>r[0]===tn.id&&r[1]==='ACTED_UND
   if(tn.signer)out.push({q:'signed by the agent it names',ok:tn.signer===a.agent,d:`${tn.signer} signed; it names ${a.agent}`});
   return{au,a,out,ok:out.every(x=>x.ok)}}
 function renumber(){let n=0;document.querySelectorAll('#guide .gstep').forEach(b=>{if(!b.hidden)b.querySelector('i').textContent=++n})}
+/* ---- run it live on Relate / guided tour / section nav ---- */
+$('gR').onclick=()=>{if(L.removed)labRestore();const f=[...cur.result.findings,...cur.result.missing][0];$('cysec').scrollIntoView({block:'start',behavior:'smooth'});
+  setTimeout(()=>{labTab(f?'rule:'+f.rule:'pre:chain');$('cysec').animate([{boxShadow:'0 0 0 2px var(--hi)'},{boxShadow:'0 0 0 0 transparent'}],{duration:1600})},350)};
+const TOUR={g1:['Where does it break?','The red box is the sale where the ownership chain stops being valid.'],
+  g2:['What proves it?','A finding rests on a minimal set of records, quoted word for word. The rest could be deleted without changing the answer.'],
+  gA:['Was the signer allowed?','Every question a title examiner would ask about the person who signed, each with a tick or a cross.'],
+  gD:['What else does it break?','Later sales look clean on their own, but their title passes through the broken one.'],
+  g3:['What could you have known?','The same deed has two dates: signed, and filed on the register. Watch the verdict change on the day it is filed.'],
+  g4:['What would fix it?','Add the missing record inside a Relate transaction, rerun every rule, then roll it back. The verdict turns clean.'],
+  g5:['Break a link in the graph','Remove one relationship and the engine recomputes the verdict, live.'],
+  gR:['Run it yourself, live on Relate','The rule\'s Cypher, executed on Relate compiled to WebAssembly in your own browser. Edit it and press Run.']};
+let tourI=-1,tourIds=[];
+function tourShow(){const id=tourIds[tourI],t=TOUR[id];$('tn').textContent=`STEP ${tourI+1} OF ${tourIds.length}`;$('tt1').textContent=t[0];$('tt2').textContent=t[1];$('tback').disabled=tourI===0;$('tnext').textContent=tourI===tourIds.length-1?'Done':'Next →';$('tour').classList.add('on');document.getElementById(id).click()}
+function startTour(){if(L.removed)labRestore();tourIds=[...document.querySelectorAll('#guide .gstep,#guide .gostep')].filter(b=>!b.hidden).map(b=>b.id).filter(i=>TOUR[i]);tourI=0;tourShow()}
+function endTour(){$('tour').classList.remove('on');tourI=-1}
+$('tourgo').onclick=startTour;$('tx').onclick=endTour;
+$('tnext').onclick=()=>{if(tourI>=tourIds.length-1){endTour();return}tourI++;tourShow()};$('tback').onclick=()=>{if(tourI>0){tourI--;tourShow()}};
+addEventListener('keydown',e=>{if(tourI<0||/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||''))return;if(e.key==='Escape')endTour()});
+const SECS=['top','graphcard','cysec','timecard','racecard'];
+document.querySelectorAll('nav .navl[data-sec]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=$(a.dataset.sec);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
+addEventListener('scroll',()=>{let cur_='top';const y=innerHeight*0.35;for(const id of SECS){const el=$(id);if(el&&el.getBoundingClientRect().top<y)cur_=id}
+  document.querySelectorAll('nav .navl[data-sec]').forEach(a=>a.classList.toggle('on',a.dataset.sec===cur_))},{passive:true});
+
 /* ---- main render ---- */
 function render(){const c=cur,tt=TT(),known=tt.known,valid=tt.valid,ver=VER[tt.code],full=tt.full,res=c.result;
   const fullItems=[...res.findings.map(f=>({...f,t:'defect'})),...res.missing.map(f=>({...f,t:'gap'}))];
@@ -722,7 +764,8 @@ const fmt=v=>v===null||v===undefined?'null':Array.isArray(v)?v.map(fmt).join(', 
 function cyTabs(){const E=eff(),fire=new Map();E.items.forEach(f=>{if(f.t==='defect'||!fire.has(f.rule))fire.set(f.rule,f.t==='defect'?'bad':'gap')});
   const rs=[...labRules()].sort((a,b)=>(fire.has(b.id)?1:0)-(fire.has(a.id)?1:0));
   $('cytabs').innerHTML=Object.entries(LAB.presets).map(([k,p])=>`<button class="tab pre ${L.tab==='pre:'+k?'on':''}" data-tab="pre:${k}" title="${esc(p.text)}">${esc(p.title)}</button>`).join('')+
-    rs.map(r=>`<button class="tab ${L.tab==='rule:'+r.id?'on':''}" data-tab="rule:${r.id}" title="${esc(r.text)}"><i class="${fire.get(r.id)||''}"></i>${esc(r.id)}</button>`).join('')}
+    (()=>{const keep=rs.filter((r,i)=>L.moreRules||fire.has(r.id)||i<3||L.tab==='rule:'+r.id),rest=rs.length-keep.length;
+      return keep.map(r=>`<button class="tab ${L.tab==='rule:'+r.id?'on':''}" data-tab="rule:${r.id}" title="${esc(r.text)}"><i class="${fire.get(r.id)||''}"></i>${esc(r.id)}</button>`).join('')+(rest>0?`<button class="tab moretab" data-more="1">+ ${rest} more rules</button>`:L.moreRules&&rs.length>4?`<button class="tab moretab" data-more="0">fewer rules</button>`:'')})()}
 function liveBadge(){const v=L.live;if(!v)return'';if(v.err)return'';return`<div class="livebadge"><b>Ran live on Relate</b> in your browser (WebAssembly) · ${v.ms} ms · ${v.n} row${v.n===1?'':'s'}${v.same===true?' · <span class="ok">matches the precomputed result ✓</span>':v.same===false?' · <span class="no">differs from the precomputed result</span>':''}</div>`}
 function cyTable(){const r=L.res,box=$('cyres');
   if(L.busy){box.innerHTML='<div class="empty">Running on Relate…</div>';return}
@@ -797,7 +840,7 @@ $('labres').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('rmsel').onchange=e=>{const k=e.target.value;if(!k){if(L.removed)labRestore();return}L.edge=k;L.node=null;labInspect();labDraw()};
 $('rmgo').onclick=()=>{const k=$('rmsel').value||L.edge;if(k&&REM.includes(k.split('>')[1]))labRemove(k)};
 $('walkbtn').onclick=()=>{if(L.walkT){stopWalk();return}walkStart()};
-$('cytabs').onclick=e=>{const b=e.target.closest('.tab');if(b)labTab(b.dataset.tab)};
+$('cytabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;if(b.dataset.more!==undefined){L.moreRules=b.dataset.more==='1';cyTabs();return}labTab(b.dataset.tab)};
 $('cymeta').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='cyrun')cyRun();else if(b.id==='cyreset'){$('cyin').value=tabCypher(L.tab||'');cyRun()}});
 $('cyres').onclick=e=>{const tr=e.target.closest('tr[data-r]');if(!tr)return;const i=+tr.dataset.r;L.rowSel=L.rowSel===i?null:i;cyTable();labDraw()};
 $('cyin').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();cyRun()}});
@@ -895,7 +938,7 @@ $('help').onclick=e=>{if(e.target.id==='help')helpOpen(false)};
 addEventListener('keydown',e=>{if(e.key==='Escape')helpOpen(false);if(e.key==='?'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))helpOpen(true)});
 try{if(!localStorage.getItem('vg-seen')&&!location.search.includes('case='))$('newbie').hidden=false}catch(e){}
 const seen=()=>{$('newbie').hidden=true;try{localStorage.setItem('vg-seen','1')}catch(e){}};
-$('newbie-go').onclick=()=>{seen();helpOpen(true)};$('newbie-x').onclick=seen;
+$('newbie-go').onclick=()=>{seen();startTour()};$('newbie-x').onclick=seen;
 /* ---- start ---- */
 bench();
 const P=new URLSearchParams(location.search),q=P.get('case');
