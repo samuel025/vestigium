@@ -1,6 +1,6 @@
 # Vestigium — project description (Devpost draft)
 
-**Tagline:** Would you buy this property? Vestigium checks every past sale against the evidence it needed at the time, and shows exactly where the chain breaks, what proves it, and who else it affects.
+**Tagline:** Would you buy this property, or this car? Vestigium checks every past sale against the evidence it needed at the time, and shows exactly where the chain breaks, what proves it, and who else it affects.
 
 **Live demo:** https://vestigium-demo.vercel.app/ · **Code:** https://github.com/samuel025/vestigium
 
@@ -10,7 +10,7 @@ Before money changes hands on a property or a vehicle, someone has to be sure th
 a deed signed under a power of attorney that expired the month before, a lien that was never released, a seller who was never the previous buyer, a salvage brand dropped from a later title.
 A reader skimming the documents tends to call such a chain "clean". Vestigium reconstructs the history, checks every transfer, and shows the broken link together with the record that proves it.
 
-The benchmark data is synthetic, with a fictional jurisdiction and generic rules; the engine is also run on 30,803 real public deeds. It is not legal advice.
+The engine is proven on **30,803 real public deeds** (it caught 45 of 45 real breaks against blind human labels) and on written benchmark cases with fictional parties and generic rules. It is not legal advice.
 
 ## What connects to what (effective use of connected context)
 
@@ -28,7 +28,10 @@ An **AI agent** investigates the graph, calls the checks and explains the result
 - **What else it breaks.** When a sale fails, every later sale whose chain of title passes through it is marked, by one graph walk.
 - **Two kinds of time.** Separate controls for what was legally true on a date and what an investigator could have known from the register on that date, with a verdict grid for every pair.
 - **Minimal proof.** Every finding comes with the smallest set of records it truly rests on, found by deleting facts until none can go: on average 1.8 records out of a 10-record dossier. It also audited our own citations and caught 33 incomplete ones, now fixed and tested.
-- **What would fix it.** The engine copies the graph into a throwaway Relate instance, adds a hypothetical record (a release, a ratifying authority, a missing link), reruns every check, and reports which record turns the verdict clean.
+- **What would fix it.** The engine opens a **Relate transaction**, adds a hypothetical record (a release, a ratifying authority, a missing link), reruns every check, reports which record turns the verdict clean, then **rolls the transaction back** and verifies the graph is exactly as it was.
+- **Relate running live in the visitor's browser.** The hosted app loads Relate compiled to WebAssembly (`@relate/relate-wasm`) and runs each rule's Cypher, edited queries and *remove a relationship* in the tab, with a trace of what Relate did (engine start, graph built, query time, **0 network requests**). A *Try a change* box moves a power of attorney's expiry date, rebuilds the graph and lets every rule decide again: one day either side of the signing date flips the verdict. The browser engine matched the Python engine's findings on all 138 benchmark cases.
+- **The `.rl` file is the case file.** Every investigation, finding (with the records that prove it and the later sales that rest on it) and human review decision is written into the Relate graph, so *every finding ever raised on this lot* is a Cypher query and a reviewer's decision survives between sessions. Two persistent stores ship: the demo house and 74 anonymised real lots.
+- **Ablations.** Switch one part off and rerun 138 cases: without the six power-of-attorney rules 44 cases are wrongly called clean; without the `FOLLOWS` walk 211 later owners are never told they are affected; without the second date the register window cannot be represented; read once instead of twice, poor photos give 4 silent wrong verdicts instead of 2.
 - **Honest inconclusive verdicts.** A gap or missing document stops a check from deciding, and the answer names the missing record instead of guessing.
 - **Real records.** The unchanged engine checked **30,803 real deeds** (about 10,000 properties) from New York's public ACRIS register and Philadelphia's transfer records. 90% of links match; every kind of flag is labelled, from register spelling variants to foreclosures, and about 1 break in 5 has no record anywhere in the public register of how the seller acquired the property. Real data also exposed bugs in our name matching and one impossible date in the register, now handled and tested. All anonymised and browsable in the app's Real tab.
 - **Paste a dossier.** Paste deeds, titles, liens and powers of attorney in any wording; a reader extracts the facts, the rule engine decides, and the same proof trail appears. On messy wording a pattern-matching reader gets 17.5% right and Gemini gets 100% (held-out, 3 repeats), and nothing unreadable is ever called clean.
@@ -36,7 +39,8 @@ An **AI agent** investigates the graph, calls the checks and explains the result
 - **MCP server.** Any MCP client (Claude Desktop, Claude Code) can call the engine: its own model reads the documents, our deterministic engine decides, and every cited record comes back with its exact text.
 - **Side-by-side race.** A document-only agent next to the rule-backed agent, from recorded runs.
 - **An overview page.** `demo/index.html` explains the problem, the five-step pipeline, the two-date idea and the benchmark with live, animated examples; the app is `demo/app.html`.
-- **Show me the graph.** The app shows each case as the graph Relate holds: every rule's exact Cypher with the rows it returns, a walk along the chain, and *remove a relationship* to watch the verdict change.
+- **Show me the graph.** The app shows each case as the graph Relate holds: every rule's exact Cypher with the rows it returns, a walk along the chain, replay of the history, and *remove a relationship* to watch the verdict change. A 60-second guided tour, a section bar and a *Run it live on Relate* button make it easy to follow.
+- **Properties and vehicles.** Twelve property rules and six vehicle rules (not the titled owner, unreleased lien, a salvage brand dropped from a later title, an odometer that runs backwards) on the same graph model.
 
 ## Does the graph help? A benchmark, with the losses reported
 
@@ -62,8 +66,7 @@ which is why Arm D exists), that Arm B is noisy (47.5% to 62.5% across its three
 
 ## How we built it
 
-Relate's embedded Cypher engine (`relate-db`) holds the graph; the demo store is a single persistent file, `vestigium.rl`, that judges can open directly. Single-file mode needs no server, and each benchmark case gets
-its own isolated in-memory graph. The rule engine, generator and benchmark harness are Python; the UI is a static page over exported data. Gemini (`gemini-3.5-flash-lite`) powers the agent arms and the readers. Real records come from NYC Open Data (ACRIS) and OpenDataPhilly, anonymised before anything is committed. The project was built with Claude Code.
+Relate's embedded Cypher engine (`relate-db`) holds the graph; the demo store is a single persistent file, `vestigium.rl`, that judges can open directly. We use three Relate modes: **single file** (`vestigium.rl`, the demo house, and `vestigium_real.rl`, 74 real lots, so the evidence can be opened and queried: `uv run python -m vestigium.inspect_store`), **in memory** (one isolated graph per investigation or benchmark case, and transactions for *what would fix it*) and **WebAssembly in the browser**. No server is needed for any of them. The rule engine, generator and benchmark harness are Python; the UI is a static page over exported data. Gemini (`gemini-3.5-flash-lite`) powers the agent arms and the readers. Real records come from NYC Open Data (ACRIS) and OpenDataPhilly, anonymised before anything is committed. The project was built with Claude Code.
 
 ## Challenges
 
@@ -72,6 +75,6 @@ parameters from the model and unfairly hurt Arm B, which is the kind of error a 
 
 ## What's next
 
-Test scans on real paperwork and true handwriting (so far only synthetic pages), catch the misreads both scan reads share, check liens on real records by linking each satisfaction to its mortgage (ACRIS publishes these references), check liens and authorities on real records too (the real test covers deeds only), add more cities, run the benchmark with a stronger model, more repeats and the own-Cypher arm on Gemma, and run the whole demo in the browser with Relate's WebAssembly build.
+Test scans on real paperwork and true handwriting (so far only synthetic pages), catch the misreads both scan reads share, check liens on real records by linking each satisfaction to its mortgage (ACRIS publishes these references), check liens and authorities on real records too (the real test covers deeds only), add more cities, run the benchmark with a stronger model (the plain-AI baseline is a small model), more repeats and the own-Cypher arm on Gemma, and use Relate's search indexes to resolve register name variants.
 
 **Built with:** Relate (Neo4j), Python, Cypher, Google Gemini, Claude Code
