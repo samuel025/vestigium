@@ -210,7 +210,7 @@ uv run python -m vestigium.serve         # then open http://127.0.0.1:8000/app.h
 ## Honest limits
 
 - **The main benchmarks are synthetic, and the rules and cases share an author.** That is why the hard tier was written after a rule freeze, why 48 cases were written by an independent author (95.8%), and why the chain rule is measured on real records against blind human labels.
-- **Real public records can only test the chain and date rules** (registers do not publish a power of attorney's terms or mortgage payoffs), and vehicles are tested on synthetic cases only.
+- **Real public records can only test the chain and date rules** (the open-data extracts we could download carry deeds and dates, not a power of attorney's terms or which payoff released which mortgage), and vehicles are tested on synthetic cases only.
 - **Not legal advice.** The built-in rules are generic; real local law belongs in a [rule pack](docs/rules.md#your-own-rules-rule-packs-for-a-jurisdiction), written and reviewed by people who know it.
 
 [All limitations →](docs/benchmark.md#limitations--please-read)
