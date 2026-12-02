@@ -1,16 +1,32 @@
 # Vestigium
 
-**Would you buy this property, or this car?** Every document can look in order, and a summary can say the title is clear, while one sale years ago was never valid: signed by an agent whose power of attorney had expired, by someone who never owned it, over a mortgage or car loan nobody released, or on a title where a salvage brand quietly vanished. Everyone who bought after that inherited the problem.
+> **The AI reads. The rules decide.** Auditable ownership verification for **real estate and used vehicles**, on a Relate graph.
 
-Vestigium rebuilds the ownership history of **a property or a vehicle** as a **Relate graph**, checks every past sale against the evidence it needed *at the time*, and tells you exactly **where the chain breaks, which record proves it, and which later owners it affects**. When a record is missing, it says so instead of guessing. One engine, two kinds of asset: **12 property rules** (not the owner, sold twice, unreleased mortgage, five power-of-attorney checks, gaps) and **6 vehicle rules** (not the titled owner, unreleased lien, salvage brand dropped, odometer running backwards, gaps).
+## The problem
 
-**For** home buyers and their lawyers, title examiners, lenders checking collateral, used-car buyers, and dealers checking a trade-in: anyone who has to answer *"can this seller actually sell?"* from a pile of documents.
+Buying a home or a used car is the biggest purchase most people make, and both still rest on chains of paper records where **one hidden flaw years ago invalidates everything after it**. Every document can look legitimate, and a title summary can even say "title is clear", while one sale was never valid. You cannot give what you do not own, so every later buyer inherits the defect.
+
+- **Property:** a deed signed by an agent whose power of attorney had expired, been revoked or never covered selling; a mortgage never released; a house sold twice; and the **recording gap**: signed 1 May, filed 4 May, so for three days the register says "clean" about a seller who no longer owns the house.
+- **Vehicles:** **title washing** (a salvage brand that disappears when a car is re-titled across a state line), **odometer rollbacks**, and **zombie liens** (a car sold while its loan is still open, or flipped by someone who never held title).
+
+**Plain AI makes it worse.** Multi-hop chains, cross-checked dates and negative checks ("was this lien *never* released?") overwhelm an LLM reading a pile of PDFs. In our benchmarks it called broken chains "clean" 1 time in 3, and called a missing record "clean" 18 times out of 18 on the hard tier. Even given a graph database and left to write its own Cypher, it scored 54.2% at 39× the tokens.
+
+## The solution
+
+Vestigium rebuilds the ownership history as a **Relate graph**, checks every past sale against the evidence it needed *at the time*, and tells you **where the chain breaks, which records prove it, and which later owners it affects**. A missing record gives *inconclusive*, never a guess.
+
+- **Deterministic rules:** 12 property rules and 6 vehicle rules, plus [rule packs](docs/rules.md#your-own-rules-rule-packs-for-a-jurisdiction) for your jurisdiction as plain Cypher. Same records, same answer, every time.
+- **Dual-read consensus:** scans and documents are read twice; any disagreement is flagged for a human, and nothing unreadable is ever called clean.
+- **Two kinds of time:** the date a sale took effect and the date it reached the register, so you see what was *true* versus what could be *known*.
+- **Minimal proof and "what would fix it":** the exact records behind a finding, quoted word for word, and a hypothetical fix (a lien release, a ratification) tested on a throwaway copy of the graph.
+
+**For** home buyers, real-estate lawyers and title examiners; mortgage and auto lenders checking collateral; used-car buyers and dealers; and AI assistants (via MCP) that need a deterministic check before a high-stakes answer.
 
 **▶ Try it, no install: [vestigium-demo.vercel.app](https://vestigium-demo.vercel.app/)** · [a property investigation](https://vestigium-demo.vercel.app/app.html?case=prop-014) · [a vehicle investigation](https://vestigium-demo.vercel.app/app.html?case=veh-004) · built on [Relate by Neo4j](https://relatedb.ai)
 
 ![Vestigium checking a chain: three links pass, the fourth breaks](docs/img/landing.png)
 
-> **The AI reads. The rules decide.** A language model may read documents into facts, and shows you everything it read. It never judges. Every verdict comes from 18 named Cypher rules on a Relate graph, plus any [rule pack](docs/rules.md#your-own-rules-rule-packs-for-a-jurisdiction) for your jurisdiction: the same records always give the same answer, and every answer points at the exact text behind it.
+The AI may read documents into facts, and shows you everything it read. It never judges: every verdict comes from named Cypher rules on a Relate graph, and every answer points at the exact text behind it.
 
 ### The evidence, in one table
 
