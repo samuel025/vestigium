@@ -1,12 +1,12 @@
 # Vestigium
 
-**Would you buy this property?** Every document can look in order, and a summary can say the title is clear, while one sale years ago was never valid: signed by an agent whose power of attorney had expired, by someone who never owned it, or over a mortgage nobody released. Everyone who bought after that inherited the problem.
+**Would you buy this property, or this car?** Every document can look in order, and a summary can say the title is clear, while one sale years ago was never valid: signed by an agent whose power of attorney had expired, by someone who never owned it, over a mortgage or car loan nobody released, or on a title where a salvage brand quietly vanished. Everyone who bought after that inherited the problem.
 
-Vestigium rebuilds the ownership history as a **Relate graph**, checks every past sale against the evidence it needed *at the time*, and tells you exactly **where the chain breaks, which record proves it, and which later owners it affects**. When a record is missing, it says so instead of guessing. It works the same way for **used vehicles**: is the seller the titled owner, was the lender paid off, did a salvage brand quietly disappear, does the odometer run backwards?
+Vestigium rebuilds the ownership history of **a property or a vehicle** as a **Relate graph**, checks every past sale against the evidence it needed *at the time*, and tells you exactly **where the chain breaks, which record proves it, and which later owners it affects**. When a record is missing, it says so instead of guessing. One engine, two kinds of asset: **12 property rules** (not the owner, sold twice, unreleased mortgage, five power-of-attorney checks, gaps) and **6 vehicle rules** (not the titled owner, unreleased lien, salvage brand dropped, odometer running backwards, gaps).
 
-**For** buyers and their lawyers, title examiners, lenders checking collateral, and car dealers checking a trade-in: anyone who has to answer *"can this seller actually sell?"* from a pile of documents.
+**For** home buyers and their lawyers, title examiners, lenders checking collateral, used-car buyers, and dealers checking a trade-in: anyone who has to answer *"can this seller actually sell?"* from a pile of documents.
 
-**▶ Try it, no install: [vestigium-demo.vercel.app](https://vestigium-demo.vercel.app/)** · [open a 60-second investigation](https://vestigium-demo.vercel.app/app.html?case=prop-014) · built on [Relate by Neo4j](https://relatedb.ai)
+**▶ Try it, no install: [vestigium-demo.vercel.app](https://vestigium-demo.vercel.app/)** · [a property investigation](https://vestigium-demo.vercel.app/app.html?case=prop-014) · [a vehicle investigation](https://vestigium-demo.vercel.app/app.html?case=veh-004) · built on [Relate by Neo4j](https://relatedb.ai)
 
 ![Vestigium checking a chain: three links pass, the fourth breaks](docs/img/landing.png)
 
@@ -28,6 +28,8 @@ Every number comes with raw runs in [`results/`](results/), a one-command rerun,
 ---
 
 ## One investigation, in 60 seconds
+
+*(A property here; the [vehicle case](https://vestigium-demo.vercel.app/app.html?case=veh-004) works the same way: a car whose odometer runs backwards between two sales, with the same proof trail, later-owners walk and replay.)*
 
 Open the [demo case](https://vestigium-demo.vercel.app/app.html?case=prop-014): 12 sales of one property, and a title summary saying it is clear.
 
