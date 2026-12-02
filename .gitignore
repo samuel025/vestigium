@@ -5,3 +5,9 @@ results_v1_pre-vehicle/
 *.rl.auth-token
 data/acris_raw/
 data/philly_raw/
+video/frames/
+video/chk*/
+video/list.txt
+video/timeline.json
+video/narration.mp3
+video/vestigium-demo.mp4

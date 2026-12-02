@@ -820,6 +820,7 @@ function damage(){const par={};liveRels().forEach(r=>{if(r[1]==='FOLLOWS')par[r[
   const q=id=>$('labsvg').querySelector(`.n[data-n="${CSS.escape(id)}"] .bd`);
   [...G.stat.entries()].filter(([,v])=>v==='bad').forEach(([k])=>{const e=q(k);if(e)e.animate([{transform:'scale(1)'},{transform:'scale(1.3)',filter:'drop-shadow(0 0 14px #ff6363)'},{transform:'scale(1)'}],{duration:700})});
   aff.forEach((id,i)=>{const e=q(id);if(e)e.animate([{transform:'scale(1)',filter:'none'},{transform:'scale(1.2)',filter:'drop-shadow(0 0 12px #ff6363)'},{transform:'scale(1)',filter:'none'}],{duration:650,delay:350+depth(id)*170,easing:'ease-out'})});
+  if(L.node||L.edge||L.walk)return;      // never overwrite what the person is inspecting
   $('labinsp').innerHTML=`<b>${aff.length} later sale${aff.length===1?'':'s'} rest on a broken one.</b> Each looks clean on its own; the title it passed on still traces back through the break. Hover one to see which.`}
 /* hover: light the neighbourhood, show a card */
 function hoverOn(id){const s=svgEl();if(!s)return;const nb=new Set([id]);s.classList.add('hov');

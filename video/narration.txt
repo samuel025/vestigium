@@ -1,0 +1,17 @@
+Would you buy this property? Twelve sales, every document in order, and a title summary that says it's clear. But somewhere in that history, one sale was never valid, and everyone who bought after it inherited the problem. Vestigium finds it.
+
+It rebuilds the ownership history as a graph, and checks every past sale against the evidence it needed at the time. Here, the chain breaks at sale five. An agent signed under a power of attorney that had expired four months earlier. And the proof isn't a hunch: it's two records out of eighteen, the deed and the power of attorney, quoted word for word.
+
+It asks what a title examiner would ask. Was the power in force that day? Did the seller actually grant it? Does it cover selling? Was it revoked? And one bad sale doesn't stay put: seven later owners bought through it, so their title rests on it too, however clean their own sale looks.
+
+There are even two kinds of time. Sale five was signed on the first of May, but only filed on the fourth, so anyone checking in between was told the chain was clean. Vestigium answers both questions: what was true, and what could be known.
+
+All of this lives in a Relate graph, and every rule is a plain Cypher query. Hover to see what's connected. Replay the history, and watch the verdict flip the day the deed was filed. Send a shockwave through every sale built on the break. Or delete one relationship, and the engine doesn't guess: it tells you exactly which record is missing.
+
+And it works on whatever you have. Paste deeds in any wording, or upload a PDF or a phone photo, and a reader copies out the facts and shows you every one it read. It never decides. It plugs into your own AI assistant, and it works on vehicles too: titled owners, unreleased liens, salvage brands that quietly disappear, odometers that run backwards.
+
+The AI only reads. The rules decide. Give an AI agent those rules as tools, and it goes from fifty-six to a hundred percent on held-out cases. That held on two model families, and on cases an independent author wrote. Reading documents alone, it called a missing record clean, eighteen times out of eighteen.
+
+On thirty thousand real deeds from New York and Philadelphia, it caught all forty-five real breaks in a blind test, and found hundreds of sales with no record of how the seller ever got the property. And because title law differs everywhere, a legal team can add its own state's rules as a rule pack: plain Cypher, no Python.
+
+Vestigium. Don't just read the documents. Check the chain.
