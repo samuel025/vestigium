@@ -199,7 +199,7 @@ Switch one part off and rerun the same 138 cases (`uv run python -m vestigium.ab
 
 ## How to use it
 
-**In your browser.** Open [the app](https://vestigium-demo.vercel.app/app.html) and press **Take the 60-second tour** (or follow the **Investigate** buttons; **Run it live on Relate** jumps straight to the engine). The top bar jumps between Verdict, Graph, Cypher, Time and Evidence. Switch between **Property**, **Vehicle** and **Real** (anonymised real deeds), or pick a case from the *Power of attorney, in depth* and *Hard tier* groups. In the graph: hover, drag, **▶ Replay the history**, **Show the damage**, **F** for full screen. Press **?** for a guide to every panel.
+**In your browser.** Open [the app](https://vestigium-demo.vercel.app/app.html) and press **Take the 60-second tour** (or follow the **Investigate** buttons; **Run it live on Relate** jumps straight to the engine, shows what it did (engine start, graph built, query time, zero network requests) and then lets you move the power of attorney's expiry date: the graph is rebuilt in your tab and every rule decides again, so one day either side of the signing date flips the verdict). The top bar jumps between Verdict, Graph, Cypher, Time and Evidence. Switch between **Property**, **Vehicle** and **Real** (anonymised real deeds), or pick a case from the *Power of attorney, in depth* and *Hard tier* groups. In the graph: hover, drag, **▶ Replay the history**, **Show the damage**, **F** for full screen. Press **?** for a guide to every panel.
 
 **On your own documents.**
 

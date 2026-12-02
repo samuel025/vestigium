@@ -89,5 +89,14 @@ async function removeEdge(c, rules, edge) {
     gone: Object.keys(before.found).filter((k) => !(k in after.found)) };
 }
 
-window.RelateLive = { run, removeEdge, warm: load };
+// change one property of one record (e.g. when a power of attorney expires), rebuild the graph and let every rule decide again
+async function whatif(c, rules, edits) {
+  const t0 = performance.now();
+  const c2 = { ...c, nodes: c.nodes.map((n) => { const e = edits.find((x) => x.id === n.id); return e ? { ...n, [e.prop]: e.value } : n; }) };
+  const r = await check(c2, rules);
+  return { verdict: r.verdict, ms: Math.round(performance.now() - t0),
+    findings: Object.values(r.found).map((f) => ({ rule: f.rule, transfer: f.transfer, kind: f.kind, detail: f.detail, missing: f.missing })) };
+}
+
+window.RelateLive = { run, removeEdge, whatif, warm: load };
 window.dispatchEvent(new Event("relatelive"));

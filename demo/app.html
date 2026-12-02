@@ -277,6 +277,11 @@ details.more{margin:10px 2px 0}details.more>summary{cursor:pointer;font:500 12px
 .tab.moretab{font-style:italic}
 section[id],.card[id],.cy[id]{scroll-margin-top:84px}
 .livetrace{padding:8px 4px 10px;font:400 12px var(--mono);color:var(--mut)}.livetrace div{opacity:0;transform:translateY(4px);animation:ltin .35s forwards;padding:2px 0}.livetrace i{font-style:normal;color:var(--hi);margin-right:8px}.livetrace b{color:var(--tx);font-weight:500}.livetrace .ok{color:#7ee0c3}.livetrace .no{color:#ff8a80}@keyframes ltin{to{opacity:1;transform:none}}
+.whatif{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--well);box-shadow:0 0 0 1px var(--line)}
+.whatif h3{margin:0 0 4px;font:600 11px var(--mono);letter-spacing:.08em;color:var(--hi);text-transform:uppercase}.whatif p{margin:0 0 10px;color:var(--mut);font-size:13.5px;line-height:1.5}
+.whatif .wirow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.whatif input[type=date]{background:var(--panel);color:var(--tx);border:0;border-radius:10px;padding:8px 10px;font:500 13px var(--mono);box-shadow:var(--key);color-scheme:dark}
+.whatif .wiout{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--panel);font-size:13.5px;line-height:1.55;animation:ltin .3s both}
+.whatif .wiout .ms{font:400 11.5px var(--mono);color:var(--dim);display:block;margin-top:4px}
 .livebadge{font-size:11.5px;color:var(--mut,#9aa3b2);padding:6px 2px 8px}.livebadge b{color:var(--hi,#7ee0c3)}.livebadge .ok{color:#7ee0c3}.livebadge .no{color:#ff8a80}
 </style></head><body>
 <div class="atmo"><i class="b1"></i><i class="b2"></i><i class="c1"></i></div>
@@ -382,6 +387,7 @@ section[id],.card[id],.cy[id]{scroll-margin-top:84px}
     <div class="cy" id="cysec"><h2>Run the rule on Relate <small>pick a rule, read its Cypher, edit it, press Run. It executes in your browser; click a row to light it up in the graph.</small></h2>
       <div class="tabs" id="cytabs"></div>
       <div class="cygrid"><div><textarea class="cyin" id="cyin" spellcheck="false" aria-label="Cypher query"></textarea><div class="cymeta" id="cymeta"></div></div><div class="cyres" id="cyres"></div></div>
+      <div class="whatif" id="whatif" hidden></div>
     </div>
   </div></div>
 
@@ -463,6 +469,18 @@ function authChecks(c,rr,tn){const au=rr.find(r=>r[0]===tn.id&&r[1]==='ACTED_UND
   if(tn.signer)out.push({q:'signed by the agent it names',ok:tn.signer===a.agent,d:`${tn.signer} signed; it names ${a.agent}`});
   return{au,a,out,ok:out.every(x=>x.ok)}}
 function renumber(){let n=0;document.querySelectorAll('#guide .gstep').forEach(b=>{if(!b.hidden)b.querySelector('i').textContent=++n})}
+/* ---- try a change: move the power of attorney's expiry date and let Relate decide again ---- */
+function wiSubject(){const au=cur.nodes.find(n=>n.label==='Authority'&&n.valid_to);if(!au)return null;
+  const rel=cur.rels.find(r=>r[1]==='ACTED_UNDER'&&r[2]===au.id);const t=rel&&cur.nodes.find(n=>n.id===rel[0]);return t?{au,t}:null}
+function wiRender(){const box=$('whatif'),w=wiSubject();if(!w||!window.RelateLive){box.hidden=true;return}
+  const {au,t}=w;box.hidden=false;
+  box.innerHTML=`<h3>Try a change · let Relate decide again</h3><p>${esc(au.agent||'The agent')} signed sale <b>${esc(t.id)}</b> on <b>${esc(t.effective)}</b> under power of attorney <b>${esc(au.id)}</b>, which ran until <b>${esc(au.valid_to)}</b> as filed. Move the expiry date: the graph is rebuilt in your browser and every rule runs again.</p>
+   <div class="wirow"><label>Power of attorney valid until <input type="date" id="wid" value="${esc(au.valid_to)}"></label><button class="btn2" id="wib1">As filed (${esc(au.valid_to)})</button><button class="btn2" id="wib2">Valid through the signing date (${esc(t.effective)})</button></div><div id="wiout"></div>`;
+  const go=async()=>{const v=$('wid').value;if(!v)return;const r=await RelateLive.whatif(cur,labRules(),[{id:au.id,prop:'valid_to',value:v}]);
+    const same=v===au.valid_to;
+    $('wiout').innerHTML=`<div class="wiout">With the power of attorney valid until <b>${esc(v)}</b>${same?' (the record as filed)':''}: ${V(r.verdict)} ${r.findings.length?r.findings.map(f=>`<br><b>${esc(f.rule)}</b> @ ${esc(f.transfer)}: ${esc(f.detail||f.missing||'')}`).join(''):`<br>No rule fires: the signer was allowed to act on ${esc(t.effective)}.`}<span class="ms">Re-decided by Relate in your browser in ${r.ms} ms · ${cur.nodes.length} nodes, ${cur.rels.length} relationships rebuilt, ${labRules().length} rules run</span></div>`};
+  $('wid').onchange=go;$('wib1').onclick=()=>{$('wid').value=au.valid_to;go()};$('wib2').onclick=()=>{$('wid').value=t.effective;go()}}
+
 /* ---- run it live on Relate / guided tour / section nav ---- */
 $('gR').onclick=()=>{if(L.removed)labRestore();const f=[...cur.result.findings,...cur.result.missing][0];$('cysec').scrollIntoView({block:'start',behavior:'smooth'});
   setTimeout(async()=>{await labTab(f?'rule:'+f.rule:'pre:chain');if(L.res&&L.res.rows&&L.res.rows.length){L.rowSel=0;cyTable();labDraw()}$('cysec').animate([{boxShadow:'0 0 0 2px var(--hi)'},{boxShadow:'0 0 0 0 transparent'}],{duration:1600})},350)};
@@ -473,7 +491,7 @@ const TOUR={g1:['Where does it break?','The red box is the sale where the owners
   g3:['What could you have known?','The same deed has two dates: signed, and filed on the register. Watch the verdict change on the day it is filed.'],
   g4:['What would fix it?','Add the missing record inside a Relate transaction, rerun every rule, then roll it back. The verdict turns clean.'],
   g5:['Break a link in the graph','Remove one relationship and the engine recomputes the verdict, live.'],
-  gR:['Run it yourself, live on Relate','The rule\'s Cypher, executed on Relate compiled to WebAssembly in your own browser. Edit it and press Run.']};
+  gR:['Run it yourself, live on Relate','The rule\'s Cypher, executed on Relate compiled to WebAssembly in your own browser. Then move the power of attorney\'s expiry date below and watch the verdict re-decide.']};
 let tourI=-1,tourIds=[];
 function tourShow(){const id=tourIds[tourI],t=TOUR[id];$('tn').textContent=`STEP ${tourI+1} OF ${tourIds.length}`;$('tt1').textContent=t[0];$('tt2').textContent=t[1];$('tback').disabled=tourI===0;$('tnext').textContent=tourI===tourIds.length-1?'Done':'Next →';$('tour').classList.add('on');document.getElementById(id).click()}
 function startTour(){if(L.removed)labRestore();tourIds=[...document.querySelectorAll('#guide .gstep,#guide .gostep')].filter(b=>!b.hidden).map(b=>b.id).filter(i=>TOUR[i]);tourI=0;tourShow()}
@@ -835,7 +853,7 @@ function labBreakKey(){const r=cur.rels.filter(x=>x[1]==='ACTED_UNDER')[0];if(r)
 /* ---- init per case ---- */
 function labInit(){walkClear();rpStop();G=newG();rpSetup();L={node:null,edge:null,tab:null,removed:null,rm:null,rowSel:null,walk:null,walkT:null,res:null,busy:false};
   const E=eff(),firing=E.items[0];$('cyin').value='';rmOptions();cyMeta();labInspect();labRes();
-  labTab(firing?'rule:'+firing.rule:'pre:chain');$('g5').hidden=!labBreakKey()}
+  labTab(firing?'rule:'+firing.rule:'pre:chain');$('g5').hidden=!labBreakKey();wiRender();addEventListener('relatelive',wiRender,{once:true})}
 
 /* ---- wiring ---- */
 $('labsvg').addEventListener('click',e=>{const n=e.target.closest('.n'),g=e.target.closest('.rl');
