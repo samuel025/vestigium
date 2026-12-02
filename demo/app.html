@@ -131,7 +131,7 @@ input[type=range]{width:100%;accent-color:#e6e6e6;margin:10px 0 4px}
 .strip{display:flex;gap:3px;margin:6px 0 10px}.strip i{flex:1;height:14px;border-radius:4px;opacity:.85;cursor:pointer;transition:opacity .15s}
 .strip i:hover{opacity:1}.strip i.cur{opacity:1;outline:2px solid var(--hi);outline-offset:2px}
 .tlrow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
-.tt2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:start}@media(max-width:860px){.tt2{grid-template-columns:1fr}}
+.tt2{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}details.ttm{margin:0}details.ttm[open] #heat{margin-top:12px}@media(max-width:860px){.tt2{grid-template-columns:1fr}}
 .ttl{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:13.5px;color:var(--mut)}.ttl b{color:var(--hi);font:500 13px var(--mono)}
 .lock{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);margin-top:8px;cursor:pointer}.lock input{accent-color:#e6e6e6}
 .ttnote{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--well);box-shadow:0 0 0 1px var(--line);font-size:13.5px;color:var(--tx)}.ttnote b{color:var(--hi)}.ttnote:empty{display:none}
@@ -275,6 +275,9 @@ body.gfs{overflow:hidden}
 #tour .btn,#tour .btn2{white-space:nowrap}
 details.more{margin:10px 2px 0}details.more>summary{cursor:pointer;font:500 12px var(--mono);color:var(--mut);list-style:none;display:inline-block;padding:4px 10px;border-radius:9999px;background:var(--well);box-shadow:0 0 0 1px var(--line)}details.more>summary::-webkit-details-marker{display:none}details.more[open]>summary{color:var(--hi)}
 .tab.moretab{font-style:italic}
+@media(max-width:700px){nav{position:static;margin-bottom:14px}nav .sp{display:none}
+#tour{flex-wrap:wrap;gap:8px 10px;padding:12px}#tour .tn{flex:1 1 100%}#tour .tt{flex:1 1 100%}#tour .btn,#tour .btn2{flex:1 1 auto}#tour .tt b{font-size:14px}
+.tourbtn{margin-left:0}.whatif .wirow>*{flex:1 1 100%}.whatif input[type=date]{width:100%}}
 section[id],.card[id],.cy[id]{scroll-margin-top:84px}
 .livetrace{padding:8px 4px 10px;font:400 12px var(--mono);color:var(--mut)}.livetrace div{opacity:0;transform:translateY(4px);animation:ltin .35s forwards;padding:2px 0}.livetrace i{font-style:normal;color:var(--hi);margin-right:8px}.livetrace b{color:var(--tx);font-weight:500}.livetrace .ok{color:#7ee0c3}.livetrace .no{color:#ff8a80}@keyframes ltin{to{opacity:1;transform:none}}
 .whatif{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--well);box-shadow:0 0 0 1px var(--line)}
@@ -393,7 +396,7 @@ section[id],.card[id],.cy[id]{scroll-margin-top:84px}
 
   <div class="card a-time" id="timecard">
     <h2>Two kinds of time <small>true on the day it was signed · known on the day it was filed</small></h2>
-    <p class="hint">A sale is <b>legally true</b> from the day it is signed, but an investigator can only <b>know</b> about it once the deed reaches the public register, often weeks later. Vestigium keeps both dates for every fact, so it can answer either question.</p>
+    <p class="hint">A deed is <b>true</b> the day it is signed, but nobody can <b>know</b> it until it reaches the public register, often days later. In between, a buyer who checks the register is told the chain is clean. Press the button to watch that window, or move the two sliders yourself.</p>
     <div class="tt2">
       <div class="ttc">
         <div class="ttl"><span>Legally true on</span><b id="vlabel"></b></div>
@@ -401,10 +404,10 @@ section[id],.card[id],.cy[id]{scroll-margin-top:84px}
         <div class="ttl"><span>Known on (the public register)</span><b id="klabel"></b></div>
         <input type="range" id="slider" min="0" value="0" aria-label="Known on">
         <label class="lock"><input type="checkbox" id="lock" checked> Move both together: an investigator checking on that day</label>
-        <div class="tlrow"><div id="tlabel"></div><button class="btn2" id="ttex">Show a sale signed but not yet on file</button></div>
+        <div class="tlrow"><div id="tlabel"></div><button class="btn" id="ttex">▶ Show the window where the register says clean</button></div>
         <div id="ttnote" class="ttnote"></div>
       </div>
-      <div class="ttm"><div class="eyebrow">The verdict for every pair of dates</div><div id="heat"></div><div class="note">Down: legally true on · Across: known on · click any square</div></div>
+      <details class="more ttm"><summary>Show the verdict for every pair of dates (the full grid)</summary><div id="heat"></div><div class="note">Down: legally true on · Across: known on · click any square</div></details>
     </div>
     <div class="tchips" id="tchips"></div>
   </div>
@@ -961,6 +964,9 @@ $('helpbtn').onclick=()=>helpOpen(true);$('help-x').onclick=()=>helpOpen(false);
 $('help').onclick=e=>{if(e.target.id==='help')helpOpen(false)};
 addEventListener('keydown',e=>{if(e.key==='Escape')helpOpen(false);if(e.key==='?'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))helpOpen(true)});
 try{if(!localStorage.getItem('vg-seen')&&!location.search.includes('case='))$('newbie').hidden=false}catch(e){}
+/* first visit: start the tour on its own (not for automated browsers, or with ?tour=0); ?tour=1 forces it */
+try{const q=new URLSearchParams(location.search).get('tour'),first=!localStorage.getItem('vg-tour'),auto=q==='1'||(q!=='0'&&first&&!navigator.webdriver);
+  if(auto){localStorage.setItem('vg-tour','1');$('newbie').hidden=true;setTimeout(startTour,1800)}}catch(e){}
 const seen=()=>{$('newbie').hidden=true;try{localStorage.setItem('vg-seen','1')}catch(e){}};
 $('newbie-go').onclick=()=>{seen();startTour()};$('newbie-x').onclick=seen;
 /* ---- start ---- */
