@@ -275,7 +275,8 @@ body.gfs{overflow:hidden}
 #tour .btn,#tour .btn2{white-space:nowrap}
 details.more{margin:10px 2px 0}details.more>summary{cursor:pointer;font:500 12px var(--mono);color:var(--mut);list-style:none;display:inline-block;padding:4px 10px;border-radius:9999px;background:var(--well);box-shadow:0 0 0 1px var(--line)}details.more>summary::-webkit-details-marker{display:none}details.more[open]>summary{color:var(--hi)}
 .tab.moretab{font-style:italic}
-section[id],.card[id]{scroll-margin-top:84px}
+section[id],.card[id],.cy[id]{scroll-margin-top:84px}
+.livetrace{padding:8px 4px 10px;font:400 12px var(--mono);color:var(--mut)}.livetrace div{opacity:0;transform:translateY(4px);animation:ltin .35s forwards;padding:2px 0}.livetrace i{font-style:normal;color:var(--hi);margin-right:8px}.livetrace b{color:var(--tx);font-weight:500}.livetrace .ok{color:#7ee0c3}.livetrace .no{color:#ff8a80}@keyframes ltin{to{opacity:1;transform:none}}
 .livebadge{font-size:11.5px;color:var(--mut,#9aa3b2);padding:6px 2px 8px}.livebadge b{color:var(--hi,#7ee0c3)}.livebadge .ok{color:#7ee0c3}.livebadge .no{color:#ff8a80}
 </style></head><body>
 <div class="atmo"><i class="b1"></i><i class="b2"></i><i class="c1"></i></div>
@@ -464,7 +465,7 @@ function authChecks(c,rr,tn){const au=rr.find(r=>r[0]===tn.id&&r[1]==='ACTED_UND
 function renumber(){let n=0;document.querySelectorAll('#guide .gstep').forEach(b=>{if(!b.hidden)b.querySelector('i').textContent=++n})}
 /* ---- run it live on Relate / guided tour / section nav ---- */
 $('gR').onclick=()=>{if(L.removed)labRestore();const f=[...cur.result.findings,...cur.result.missing][0];$('cysec').scrollIntoView({block:'start',behavior:'smooth'});
-  setTimeout(()=>{labTab(f?'rule:'+f.rule:'pre:chain');$('cysec').animate([{boxShadow:'0 0 0 2px var(--hi)'},{boxShadow:'0 0 0 0 transparent'}],{duration:1600})},350)};
+  setTimeout(async()=>{await labTab(f?'rule:'+f.rule:'pre:chain');if(L.res&&L.res.rows&&L.res.rows.length){L.rowSel=0;cyTable();labDraw()}$('cysec').animate([{boxShadow:'0 0 0 2px var(--hi)'},{boxShadow:'0 0 0 0 transparent'}],{duration:1600})},350)};
 const TOUR={g1:['Where does it break?','The red box is the sale where the ownership chain stops being valid.'],
   g2:['What proves it?','A finding rests on a minimal set of records, quoted word for word. The rest could be deleted without changing the answer.'],
   gA:['Was the signer allowed?','Every question a title examiner would ask about the person who signed, each with a tick or a cross.'],
@@ -766,7 +767,12 @@ function cyTabs(){const E=eff(),fire=new Map();E.items.forEach(f=>{if(f.t==='def
   $('cytabs').innerHTML=Object.entries(LAB.presets).map(([k,p])=>`<button class="tab pre ${L.tab==='pre:'+k?'on':''}" data-tab="pre:${k}" title="${esc(p.text)}">${esc(p.title)}</button>`).join('')+
     (()=>{const keep=rs.filter((r,i)=>L.moreRules||fire.has(r.id)||i<3||L.tab==='rule:'+r.id),rest=rs.length-keep.length;
       return keep.map(r=>`<button class="tab ${L.tab==='rule:'+r.id?'on':''}" data-tab="rule:${r.id}" title="${esc(r.text)}"><i class="${fire.get(r.id)||''}"></i>${esc(r.id)}</button>`).join('')+(rest>0?`<button class="tab moretab" data-more="1">+ ${rest} more rules</button>`:L.moreRules&&rs.length>4?`<button class="tab moretab" data-more="0">fewer rules</button>`:'')})()}
-function liveBadge(){const v=L.live;if(!v)return'';if(v.err)return'';return`<div class="livebadge"><b>Ran live on Relate</b> in your browser (WebAssembly) · ${v.ms} ms · ${v.n} row${v.n===1?'':'s'}${v.same===true?' · <span class="ok">matches the precomputed result ✓</span>':v.same===false?' · <span class="no">differs from the precomputed result</span>':''}</div>`}
+function liveBadge(){const v=L.live;if(!v||v.err)return'';const t=v.trace||{};
+  const lines=[`<b>Relate engine</b> (WebAssembly, ${t.wasmMB||7.3} MB) ${t.loadedMs!=null?`downloaded and started in <b>${t.loadedMs} ms</b>`:'already running in this tab'}`,
+   `<b>Graph built in memory</b>: ${t.nodes} nodes, ${t.rels} relationships, in <b>${t.buildMs} ms</b>`,
+   `<b>Cypher executed</b> → <b>${v.n} row${v.n===1?'':'s'}</b> in <b>${t.queryMs} ms</b>${v.same===true?' · <span class="ok">matches the stored result ✓</span>':v.same===false?' · <span class="no">differs from the stored result</span>':''}`,
+   `<b>Network requests while it ran: ${t.requests}</b> · it ran on your machine, not on a server`];
+  return`<div class="livetrace">${lines.map((l,i)=>`<div style="animation-delay:${i*260}ms"><i>▸</i>${l}</div>`).join('')}</div>`}
 function cyTable(){const r=L.res,box=$('cyres');
   if(L.busy){box.innerHTML='<div class="empty">Running on Relate…</div>';return}
   if(!r){box.innerHTML='';return}if(r.error){box.innerHTML=`<div class="cyerr">${esc(r.error)}</div>`;return}
@@ -782,7 +788,7 @@ async function cyRun(){const text=$('cyin').value,tab=L.tab||'',orig=tabCypher(t
   /* run it for real: Relate compiled to WebAssembly, in this tab, on this case's graph */
   let live=null;if(window.RelateLive)live=await RelateLive.run(cur,text,rem);
   if(id!==L.runId)return;
-  if(live){L.live={ms:live.ms,n:live.total,err:live.error};
+  if(live){L.live={ms:live.ms,n:live.total,err:live.error,trace:live.trace};
     if(!cached)L.res=live;else if(!live.error)L.live.same=live.total===(cached.rows||[]).length}
   else if(!cached){
     if(!SERVER){L.res={error:'Could not start Relate in the browser, and the local server is not running: uv run python -m vestigium.serve'}}

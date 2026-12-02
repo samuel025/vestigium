@@ -50,15 +50,24 @@ const params = (c) => {
 
 const plain = (v) => (v && typeof v === "object" && !Array.isArray(v) && v.labels ? { _node: v.labels, ...(v.properties || {}) } : v);
 
+const reqs = () => performance.getEntriesByType("resource").length;
+let loadedMs = null;
+
 async function run(c, query, removed, limit = 100) {
   const err = guard(query);
   if (err) return { error: err };
   const t0 = performance.now();
   try {
-    const db = await build(c, removed), r = wire(db, query, params(c));
+    const first = !ready;
+    const tl = performance.now(); await load();
+    if (first) loadedMs = Math.round(performance.now() - tl);
+    const r0 = reqs(), tb = performance.now();
+    const db = await build(c, removed), buildMs = Math.round(performance.now() - tb);
+    const tq = performance.now(), r = wire(db, query, params(c)), queryMs = Math.round(performance.now() - tq);
     const cols = r.columns && r.columns.length ? r.columns : r.rows[0] ? Object.keys(r.rows[0]) : [];
     return { columns: cols, rows: r.rows.slice(0, limit).map((row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, plain(v)]))),
-      truncated: r.rows.length > limit, total: r.rows.length, ms: Math.round(performance.now() - t0), live: true };
+      truncated: r.rows.length > limit, total: r.rows.length, ms: Math.round(performance.now() - t0), live: true,
+      trace: { loadedMs: first ? loadedMs : null, wasmMB: 7.3, nodes: c.nodes.length, rels: c.rels.length - (removed ? 1 : 0), buildMs, queryMs, requests: reqs() - r0 } };
   } catch (e) {
     return { error: "Relate could not run that: " + String(e.message || e).split("\n")[0].slice(0, 160) };
   }
