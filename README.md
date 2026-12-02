@@ -60,7 +60,7 @@ Open the [demo case](https://vestigium-demo.vercel.app/app.html?case=prop-014): 
 
 **Mode: single file for the store you can inspect, in memory for the investigations.**
 
-- **Single file, [`vestigium.rl`](vestigium.rl):** the persistent demo store, one synthetic house with a planted defect. Open it yourself: `uv run python -c "import relate; print(relate.connect('vestigium.rl', read_only=True).execute('MATCH (t:Transfer) RETURN t.id, t.effective ORDER BY t.effective').data())"`. Rebuild it with `uv run python -m vestigium.build_store`.
+- **Single file, [`vestigium.rl`](vestigium.rl):** the persistent demo store, one synthetic house with a planted defect. It is a binary Relate file, so open it with Relate, not a text editor: `uv run python -m vestigium.inspect_store` lists what is inside (nodes, relationships, the 12 sales), and `uv run python -m vestigium.inspect_store "MATCH (p:Party) RETURN p.name"` runs your own read-only Cypher. Rebuild it with `uv run python -m vestigium.build_store`.
 - **In memory, one graph per investigation:** a pasted dossier becomes a fresh throwaway graph, so cases never touch each other and "what would fix it" can copy the graph and test a hypothetical record.
 - **Why:** an investigation is a self-contained case, so an embedded graph needs no server. The file mode is there because judges (and lawyers) should be able to open the evidence, not take our word for it.
 - **What the graph models:** Asset, Party, Transfer (`FROM`, `TO`, `MOVES`, `FOLLOWS`), Claim, Authority (`ACTED_UNDER`, `GRANTED_BY`), Document and Passage (`EVIDENCED_BY`). Every one of the 18 rules is a Cypher query over that graph.
