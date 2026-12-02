@@ -1,0 +1,81 @@
+{
+ "cases": 138,
+ "full_engine": {
+  "correct": 138,
+  "of": 138,
+  "ms_per_verdict": 39.2
+ },
+ "rules_removed": [
+  {
+   "removed": "chain continuity (PROP-CHAIN, VEH-OWN)",
+   "cases_now_wrong": 11,
+   "problem_now_called_clean": 11
+  },
+  {
+   "removed": "double sale (PROP-DUP)",
+   "cases_now_wrong": 9,
+   "problem_now_called_clean": 9
+  },
+  {
+   "removed": "liens (PROP-LIEN, VEH-LIEN)",
+   "cases_now_wrong": 10,
+   "problem_now_called_clean": 10
+  },
+  {
+   "removed": "the six power-of-attorney rules (PROP-AUTH*)",
+   "cases_now_wrong": 44,
+   "problem_now_called_clean": 44
+  },
+  {
+   "removed": "death (PROP-DEATH)",
+   "cases_now_wrong": 8,
+   "problem_now_called_clean": 8
+  },
+  {
+   "removed": "dates (PROP-DATE, VEH-ODO, VEH-ODO-MISSING)",
+   "cases_now_wrong": 10,
+   "problem_now_called_clean": 10
+  },
+  {
+   "removed": "salvage brand (VEH-BRAND)",
+   "cases_now_wrong": 3,
+   "problem_now_called_clean": 3
+  },
+  {
+   "removed": "gaps (PROP-GAP, VEH-GAP)",
+   "cases_now_wrong": 9,
+   "problem_now_called_clean": 9
+  }
+ ],
+ "no_follows_walk": {
+  "defective_cases": 92,
+  "cases_with_later_owners_affected": 55,
+  "later_owners_never_reported": 211,
+  "verdicts_changed": 0
+ },
+ "one_date": {
+  "correct": 138,
+  "of": 138,
+  "wrong": [],
+  "register_window": {
+   "defective_cases_with_a_window": 92,
+   "register_said_clean_but_one_date_model_says_defective": 92
+  }
+ },
+ "dual_read_poor_photos": {
+  "single_read": {
+   "cases": 40,
+   "correct": 36,
+   "silently_wrong": 4,
+   "defective_called_clean": 1,
+   "flagged_for_a_human": 2
+  },
+  "double_read": {
+   "cases": 40,
+   "correct": 38,
+   "silently_wrong": 2,
+   "defective_called_clean": 0,
+   "flagged_for_a_human": 12
+  }
+ }
+}

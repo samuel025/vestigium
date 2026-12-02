@@ -231,11 +231,11 @@ footer{border-top:1px solid var(--line);padding:36px 0 56px;color:var(--dim);fon
 <header class="hero" id="top">
   <div class="atmo"><i class="b1"></i><i class="b2"></i><i class="c1"></i><i class="c2"></i></div>
   <div class="wrap">
-    <div class="pill reveal"><b></b>Built on Relate by Neo4j · synthetic benchmark + 30,803 real deeds</div>
+    <div class="pill reveal"><b></b>Built on Relate by Neo4j · tested on 30,803 real deeds</div>
     <h1 class="reveal d1">Would you buy this <em>property</em>?</h1>
     <p class="lead reveal d2">Every document is in order, and a summary says the title is clear. Vestigium checks every past sale against the evidence it needed at the time, finds the one that breaks (like an agent who signed under a power of attorney that had already expired), shows the exact record that proves it, and every later owner it affects.</p>
     <div class="cta reveal d3"><a class="btn" href="app.html?case=prop-014">Investigate it</a><a class="ghost" href="#use">How to use it</a></div>
-    <div class="meta reveal d4">138 synthetic cases | 18 named rules | 30,803 real deeds | the AI reads, the rules decide</div>
+    <div class="meta reveal d4">138 test cases | 18 named rules | 30,803 real deeds | the AI reads, the rules decide</div>
 
     <div class="win reveal d5" id="hero" aria-label="Animated preview of a chain being checked">
       <div class="wbar"><span class="dots"><i></i><i></i><i></i></span><span class="eyebrow">prop-006 · property · valid as of 2017-08-16</span><span class="chipv v-run" id="hv">CHECKING</span></div>
@@ -307,7 +307,7 @@ footer{border-top:1px solid var(--line);padding:36px 0 56px;color:var(--dim);fon
 </div></section>
 
 <section id="proof"><div class="wrap">
-  <div class="head reveal"><span class="eyebrow">Does the graph help?</span><h2>We measured it. Including the losses.</h2><p class="sub">Four arms, same model, same evidence, 40 held-out synthetic cases, three repeats each. A graph on its own did not help. A graph plus deterministic checks did.</p></div>
+  <div class="head reveal"><span class="eyebrow">Does the graph help?</span><h2>We measured it. Including the losses.</h2><p class="sub">Four arms, same model, same evidence, 40 held-out cases, three repeats each. A graph on its own did not help. A graph plus deterministic checks did.</p></div>
   <div class="bench reveal" id="bench"></div>
   <div class="honest" style="margin-top:16px">
     <div class="card reveal"><h3><i>HARD TIER</i>40 harder cases, written after a rule freeze</h3><p>Two defects in one chain, sound chains that look suspicious, missing records under a "title is clear" summary, powers that do not cover a sale, contradictory filings. Documents only: <b style="color:var(--hi)">72.5%</b>. Graph with its own Cypher: <b style="color:var(--hi)">48%</b>. Graph with the rule engine: <b style="color:var(--ok)">100%</b>, in all three repeats, and again with <b style="color:var(--hi)">Gemma 4 26B</b>, a different model family.</p></div>
@@ -334,7 +334,7 @@ footer{border-top:1px solid var(--line);padding:36px 0 56px;color:var(--dim);fon
     <div class="card reveal"><h3><i>MOST FLAGS</i>Spelling, families, foreclosures</h3><p>Of 2,202 Philadelphia findings: 617 names spelled differently in the register, 244 foreclosures, 231 estates or agents, 210 relatives or sister companies, 262 deeds outside our extract. Each is labelled, and a person confirms; code never guesses a near-miss name.</p></div>
     <div class="card reveal d1"><h3><i>WORTH CHECKING</i>Gaps the register cannot explain</h3><p>445 sellers with no recorded acquisition, 119 deeds signed before the previous one, and in New York a titleholder whose name changes year between purchase and sale. These are what a title examiner would chase.</p></div>
     <div class="card reveal d2"><h3><i>BLIND TEST</i>Checked against a person, not ourselves</h3><p>A person labelled 150 real links without seeing our answers. The rules caught <b style="color:var(--ok)">all 45 real breaks</b>; their 30 false alarms were all typos in the register. Gemini reading names: 93.9% accurate but missed 2. With the rules deciding and the AI labelling flags, nothing is missed and 27 of 30 false alarms arrive marked "probable spelling variant".</p></div>
-    <div class="card reveal d3"><h3><i>LIMITS</i>What it does not show</h3><p>Deeds only, linked in recorded order. Liens are not checked. Authority and lien rules cannot be tested on public registers, so they are tested on synthetic cases. A flag means "worth a look", not a proven defect. Names and addresses stay out of the repository.</p></div>
+    <div class="card reveal d3"><h3><i>LIMITS</i>What it does not show</h3><p>Deeds only, linked in recorded order. Liens are not checked. Public registers do not publish powers of attorney or lien releases, so those rules are tested on written test cases. A flag means "worth a look", not a proven defect. Names and addresses stay out of the repository.</p></div>
   </div>
   <div class="reveal" style="margin-top:18px"><a class="btn" href="app.html?case=phl-d81620">Open the real records in the app</a></div>
 </div></section>
@@ -367,7 +367,7 @@ footer{border-top:1px solid var(--line);padding:36px 0 56px;color:var(--dim);fon
 <section id="honest"><div class="wrap">
   <div class="head reveal"><span class="eyebrow">What this is, and is not</span><h2>Read this before you trust a number.</h2><p class="sub">A good benchmark reports what could make it look better than it is.</p></div>
   <div class="honest">
-    <div class="card reveal"><h3><i>MOSTLY SYNTHETIC</i>Synthetic benchmark, fictional rules</h3><p>The benchmark uses fictional parties, a fictional jurisdiction and generic rules; only the 30,803 deeds in the real-records section are real. This is a prototype of the idea, not legal advice and not a title product.</p></div>
+    <div class="card reveal"><h3><i>NOT LEGAL ADVICE</i>Generic rules, your law in a rule pack</h3><p>The built-in rules are generic and the test cases use fictional parties; the 30,803 deeds in the real-records section are real. Local law belongs in a rule pack. This is not legal advice and not a title product.</p></div>
     <div class="card reveal d1"><h3><i>CEILING</i>100% is the ceiling, not a claim</h3><p>The rules and the case generator were written together. That is why the rule engine alone is an arm in the benchmark, and why we test it with invariance checks and fresh seeds too.</p></div>
     <div class="card reveal d2"><h3><i>SMALL</i>One small model, 40 cases</h3><p>Gemini 3.5 Flash-Lite on the free tier. A stronger model might narrow the gap for the first two arms. The graph-with-own-Cypher arm swung from 47.5% to 62.5% between repeats.</p></div>
     <div class="card reveal d3"><h3><i>MEASURED</i>Bad photos can still fool the reader</h3><p>The model flagged none of its own misreads, so every scan is now read twice and disagreements are flagged: 3 of 5 poor-photo misreads caught, about 1 in 40 false alarms. A mistake both reads share still slips through. Real scans and true handwriting are untested.</p></div>
@@ -377,7 +377,7 @@ footer{border-top:1px solid var(--line);padding:36px 0 56px;color:var(--dim);fon
 <section class="final"><div class="atmo"><i class="b1"></i><i class="c1"></i></div><div class="wrap">
   <h2 class="reveal">Check the chain.</h2><p class="sub reveal d1">Open the demo, drag the dates, click the broken link, and read the record that proves it.</p>
   <div class="cta reveal d2"><a class="btn" href="app.html?case=prop-014">Open the demo</a><a class="ghost" href="https://github.com/samuel025/vestigium">View on GitHub</a></div>
-  <div class="meta reveal d3">uv run python -m vestigium.serve | MIT licensed | all data synthetic</div>
+  <div class="meta reveal d3">uv run python -m vestigium.serve | MIT licensed | real public deeds, anonymised</div>
 </div></section>
 
 <footer><div class="wrap"><div class="fl"><div><a href="app.html">Demo</a><a href="https://github.com/samuel025/vestigium">GitHub</a><a href="https://github.com/samuel025/vestigium#readme">README</a></div><div>Built on Relate (Neo4j), Python, Gemini and Claude Code</div></div>

@@ -32,11 +32,11 @@ The AI may read documents into facts, and shows you everything it read. It never
 
 | We tested it… | Result |
 |---|---|
+| on **30,803 real public deeds**, against blind human labels | caught **45 of 45** real breaks in the chain, on records we did not write |
 | against an AI agent reading the same documents (properties and vehicles) | rule-backed agent **100%** vs **56%**; it called **0** defective chains clean (the plain agent: 1 in 3) |
-| on 40 harder cases written *after* the rules were frozen | **100% in all 3 repeats**; the plain agent called a missing record "clean" **18 times out of 18** |
+| on 40 harder cases written *after* the [rules were frozen and hashed](#5-every-part-earns-its-place) | **100% in all 3 repeats**; the plain agent called a missing record "clean" **18 times out of 18** |
 | on two model families (Gemini and Gemma) | **100%** with the rules, on both tiers, with both models |
 | on 48 cases written by an independent author | **95.8%** end to end, **0** defective chains called clean, abstained on **every** missing record |
-| on **30,803 real public deeds**, against blind human labels | caught **45 of 45** real breaks in the chain |
 | against 1,600 fresh cases and 1,440 invariance checks | **0** misses, **0** failures |
 
 Every number comes with raw runs in [`results/`](results/), a one-command rerun, and the losses reported next to the wins.
@@ -127,34 +127,7 @@ flowchart LR
 
 ## The results
 
-### 1. A graph alone does not make an AI agent reliable. A graph with deterministic checks does.
-
-Same model (`gemini-3.5-flash-lite`), same evidence, held-out synthetic cases, 3 repeats each. The main benchmark has 80 cases, 60 property and 20 vehicle (40 held out); the hard tier is property:
-
-| | Main benchmark (40 cases) | Hard tier (40 cases written *after* the rules were frozen) |
-|---|---|---|
-| A: documents only | 55.8% · calls 35% of defective chains clean | 72.5% · calls a missing record **clean 18 times out of 18** |
-| B: graph, agent writes its own Cypher | 54.2% · at 39× the tokens of A | 48.3% · calls 47% of defective chains clean |
-| **C: graph + rule engine as tools** | **100% · 0 defective chains called clean** | **100% in all 3 repeats · abstains on every missing record** |
-
-Property and vehicles show the same pattern (documents only 55% / 57%, rule engine 100% / 100%). Giving the agent the graph and letting it write its own Cypher did *not* help. Giving it the rules did. The hard tier holds the cases that trip people up: two defects in one chain, sound chains that look suspicious, a missing record under a "title is clear" summary, a power of attorney that does not cover a sale, contradictory filings, and an early defect followed by a long run of clean sales. The rules were frozen, with fingerprints the benchmark checks, *before* those cases existed.
-
-**Not a quirk of one model.** Rerun with **Gemma 4 26B**, a different model family: documents only 66.7% (held-out) and 77.5% (hard tier, never abstaining on a missing record); with the rule engine as tools, **100% on both tiers and no defective chain called clean**. [Full benchmark →](docs/benchmark.md)
-
-### 2. It works on cases we did not write
-
-So we are not grading our own homework, another model wrote **48 property files** from one-line, plain-English situations, never seeing our rules, record wording or schema, in its own formats, abbreviations and date styles, with "title is clear" cover letters thrown in.
-
-| Independent author, 48 cases | Documents only (3 repeats) | **Vestigium end to end** |
-|---|---|---|
-| Accuracy | 84.0% | **95.8%** |
-| Defective chains called clean | 12.5% | **0%** |
-| Abstains on a missing record | 87.5% | **100%** |
-| Unreleased mortgage | 0% | **100%** |
-
-Both of Vestigium's misses are audited and published: one is our name matcher not expanding "Wm." to "William" (left unfixed, so the number stays honest), the other a case whose answer key is debatable. [Details →](docs/benchmark.md#cases-written-by-an-independent-author)
-
-### 3. It runs on real records
+### 1. It runs on real records
 
 The unchanged engine checked **30,803 real public deeds** from New York and Philadelphia (about 10,000 properties). 90% of seller-to-buyer links match; every flag falls into an explainable kind (a name spelled two ways, an estate selling, a foreclosure), and **445 sales have no record anywhere in the public register of how the seller got the property**, exactly what a title examiner chases. Real data also found bugs in our own name matching, now fixed and tested.
 
@@ -170,9 +143,50 @@ The rules never let a real break through; the AI reads messy names better but mi
 
 ![The Real records section of the overview page](docs/img/real-records.png)
 
+### 2. A graph alone does not make an AI agent reliable. A graph with deterministic checks does.
+
+Same model (`gemini-3.5-flash-lite`), same evidence, held-out synthetic cases, 3 repeats each. The main benchmark has 80 cases, 60 property and 20 vehicle (40 held out); the hard tier is property:
+
+| | Main benchmark (40 cases) | Hard tier (40 cases written *after* the rules were frozen) |
+|---|---|---|
+| A: documents only | 55.8% · calls 35% of defective chains clean | 72.5% · calls a missing record **clean 18 times out of 18** |
+| B: graph, agent writes its own Cypher | 54.2% · at 39× the tokens of A | 48.3% · calls 47% of defective chains clean |
+| **C: graph + rule engine as tools** | **100% · 0 defective chains called clean** | **100% in all 3 repeats · abstains on every missing record** |
+
+Property and vehicles show the same pattern (documents only 55% / 57%, rule engine 100% / 100%). Giving the agent the graph and letting it write its own Cypher did *not* help. Giving it the rules did. The hard tier holds the cases that trip people up: two defects in one chain, sound chains that look suspicious, a missing record under a "title is clear" summary, a power of attorney that does not cover a sale, contradictory filings, and an early defect followed by a long run of clean sales. The rules were frozen, with fingerprints the benchmark checks, *before* those cases existed.
+
+**Not a quirk of one model.** Rerun with **Gemma 4 26B**, a different model family: documents only 66.7% (held-out) and 77.5% (hard tier, never abstaining on a missing record); with the rule engine as tools, **100% on both tiers and no defective chain called clean**. [Full benchmark →](docs/benchmark.md)
+
+### 3. It works on cases we did not write
+
+So we are not grading our own homework, another model wrote **48 property files** from one-line, plain-English situations, never seeing our rules, record wording or schema, in its own formats, abbreviations and date styles, with "title is clear" cover letters thrown in.
+
+| Independent author, 48 cases | Documents only (3 repeats) | **Vestigium end to end** |
+|---|---|---|
+| Accuracy | 84.0% | **95.8%** |
+| Defective chains called clean | 12.5% | **0%** |
+| Abstains on a missing record | 87.5% | **100%** |
+| Unreleased mortgage | 0% | **100%** |
+
+Both of Vestigium's misses are audited and published: one is our name matcher not expanding "Wm." to "William" (left unfixed, so the number stays honest), the other a case whose answer key is debatable. [Details →](docs/benchmark.md#cases-written-by-an-independent-author)
+
 ### 4. It is hard to fool
 
 1,600 freshly generated cases the rules were never tuned on: 0 misses. 1,440 invariance checks (shuffle the records, rename everyone, shift every date, add noise): 0 failures. Documents in messy wording are read correctly 100% of the time by the Gemini reader (17.5% by a pattern matcher), and every scan is read twice so a confident misread gets caught. [Reading documents →](docs/reading-documents.md)
+
+### 5. Every part earns its place
+
+Switch one part off and rerun the same 138 cases (`uv run python -m vestigium.ablate`, offline, no AI; [raw](results/ablations.json)). The full engine gets 138 of 138 at **44 ms per verdict**.
+
+| Switched off | What breaks |
+|---|---|
+| the six power-of-attorney rules | **44** cases now wrong, every one called clean |
+| chain, double-sale, lien, death, date and gap rules (each family) | **8 to 11** cases each now called clean |
+| the `FOLLOWS` walk | **211 later owners** in 55 of 92 defective chains are never told they are affected (the verdict itself does not change) |
+| the second date (one date per fact) | the register window disappears: in all **92** chains with a filing delay, "clean on the day the register was checked" turns into "defective" |
+| the second read of a scan (poor photos) | 4 silent wrong verdicts instead of 2, a defective chain called clean (1 → 0), and 2 reads flagged for a human instead of 12 |
+
+**How the rules were frozen.** Before writing the 40-case hard tier we committed the rules (`c1f06c0`), recorded the SHA-256 of `rules.py` and `engine.py` in [`results/rules_frozen.json`](results/rules_frozen.json), and only then wrote the cases (`0cfb313`, 75 seconds later). The benchmark refuses to score that tier if either file's hash has changed, and neither file has been touched since. Check it yourself: `git log c1f06c0..HEAD -- vestigium/rules.py vestigium/engine.py` prints nothing. New rules, such as rule packs, are registered beside the frozen ones.
 
 ## How to use it
 

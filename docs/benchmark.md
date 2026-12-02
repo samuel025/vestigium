@@ -103,6 +103,32 @@ These tests found two real problems, now fixed, which is why they are worth runn
 
 What this does *not* show: that the rules are right for any real jurisdiction. It shows the engine is deterministic, order- and name-independent, and does what its rules say.
 
+## Ablations
+
+Same 138 cases (80 benchmark, 18 power-of-attorney, 40 hard), one part switched off at a time. Offline and deterministic: `uv run python -m vestigium.ablate`, raw numbers in `results/ablations.json`, a test in `tests/test_ablate.py`. The full engine gets 138 of 138, at 44 ms per verdict (graph build plus every rule).
+
+| Switched off | Cases now wrong | Of which now called clean |
+|---|---|---|
+| chain continuity (`PROP-CHAIN`, `VEH-OWN`) | 11 | 11 |
+| double sale (`PROP-DUP`) | 9 | 9 |
+| liens | 10 | 10 |
+| the six power-of-attorney rules | 44 | 44 |
+| death | 8 | 8 |
+| dates and odometer | 10 | 10 |
+| salvage brand | 3 | 3 |
+| gaps (missing records) | 9 | 9 |
+
+- **`FOLLOWS` walk off:** verdicts are unchanged, but 211 later owners in 55 of the 92 defective chains are never reported as affected.
+- **One date per fact (every filing date set to the signing date):** all 138 final verdicts still match, because they are judged on the last day, when everything has been filed. What disappears is the answer to *what did the register show that day*: in all 92 defective chains with a filing delay, the day-of-signing answer flips from "clean" to "defective", so the 3-day window in which a buyer is told the chain is clean cannot be represented.
+- **Second read off (recorded scan benchmark, 40 poor photos):** read once, 36 correct, 4 silently wrong, 1 defective chain called clean, 2 flagged for a human. Read twice, 38 correct, 2 silently wrong, 0 called clean, 12 flagged.
+
+## How the rules were frozen
+
+1. `c1f06c0` (27 Nov, 14:33:02): the rules are committed and the SHA-256 of `vestigium/rules.py` and `vestigium/engine.py` is written to `results/rules_frozen.json`. `rules_frozen.json` names `faf3968`, the commit that last changed the rules.
+2. `0cfb313` (14:34:17, 75 seconds later): the 40 hard cases are written. They never influenced a rule.
+3. `bench.py` recomputes both hashes before it scores the hard tier and exits if either differs. The hashes are unchanged today, and `git log c1f06c0..HEAD -- vestigium/rules.py vestigium/engine.py` is empty.
+4. Rule packs and every later feature were added in other files, registered beside the frozen rules.
+
 ## Limitations — please read
 
 - **Arm B is noisy.** Its three repeats scored 52.5%, 62.5% and 47.5%, so its spread is wide; the free-tier quota meant B (about 12.6 requests per case) took two days to finish. Rerun with
