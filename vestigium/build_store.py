@@ -1,4 +1,5 @@
-"""Build the persistent demo store (./vestigium.rl): one synthetic property dossier with a planted authority defect.
+"""Build the persistent demo store (./vestigium.rl): one synthetic property dossier with a planted authority defect,
+   plus the investigation ledger (three investigations on three dates, see vestigium/ledger.py).
    Also writes answer_key.json for every benchmark case."""
 import json, pathlib, sys
 from .generator import all_cases
@@ -16,6 +17,11 @@ def main():
     db = open_graph(str(store))
     r = run_checks(db, case["asset"], case["as_of"], pack=case["pack"])
     print(f"store {store.name}: {SHOWCASE} -> {r['verdict']} ({r['findings'][0]['rule']} at {r['findings'][0]['transfer']})")
+    # keep the investigations in the graph too: the register as it stood the day the broken sale was signed, the day it was filed, and today
+    from .ledger import investigate
+    t = next(p for lab, p in case["nodes"] if lab == "Transfer" and p["id"] == case["key"]["transfer"])
+    for d in (t["effective"], t["recorded"], case["as_of"]):
+        iid, res = investigate(db, case["asset"], d, pack=case["pack"]); print(f"  {iid}: as of {d} -> {res['verdict']}")
     key = [dict(id=c["id"], domain=c["domain"], split=c["split"], label=c["label"], kind=c["kind"], adversarial=c["adversarial"],
                 planted_transfer=c["key"]["transfer"], planted_rule=c["key"]["rule"], missing=c["key"]["missing"], fix_type=c["key"].get("fix_type"))
            for c in all_cases()]

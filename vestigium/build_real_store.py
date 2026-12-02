@@ -1,6 +1,7 @@
 """Build a second persistent store from REAL public deeds: ./vestigium_real.rl.
 
-74 anonymised lots (NYC ACRIS and Philadelphia) in one Relate file, one graph per lot side by side (ids are prefixed with the lot id).
+74 anonymised lots (NYC ACRIS and Philadelphia) in one Relate file, one graph per lot side by side (ids are prefixed with the lot id),
+each lot's investigation kept in the graph (vestigium/ledger.py).
 Inspect it:  uv run python -m vestigium.inspect_store --real
 """
 import json, pathlib
@@ -30,9 +31,11 @@ def main():
         g, a = prefixed(c); load_case(db, g); assets[c["id"]] = a
     db.commit() if hasattr(db, "commit") else None; db.close()
     db = open_graph(str(store)); same = 0
+    from .ledger import investigate
     for c in L:
-        r = run_checks(db, assets[c["id"]], c["as_of"], pack="property")
+        iid, r = investigate(db, c["asset"], c["as_of"], prefix=c["id"] + ":")      # the verdict is kept in the graph, next to the deeds
         same += r["verdict"] == c["result"]["verdict"]
+    db.close()
     print(f"store {store.name}: {len(L)} real lots; the rules give the same verdict as in the app on {same} of {len(L)}")
 
 
