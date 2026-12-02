@@ -196,12 +196,9 @@ uv run python -m vestigium.serve         # then open http://127.0.0.1:8000/app.h
 
 ## Honest limits
 
-- **The main benchmarks are synthetic, and the rules and cases share an author.** So 100% there shows the engine does what its rules say. That is why the hard tier was written after a rule freeze, why 48 cases were written by an independent author (95.8%), and why the chain rule is measured on real records against blind human labels. The independent author was another Gemini model, not another model family.
-- **Real records can only test the chain and date rules.** Public registers hold neither a power of attorney's terms nor which payoff released which mortgage, so the authority and lien rules are tested on synthetic and independently written cases. The blind test has one labeller and 150 links; a flag on real data means "worth a look", not a proven defect.
-- **Vehicles are tested on synthetic cases only** (20 held out, plus the fresh-seed and invariance checks): the hard tier, the independent author and the real records are all property.
-- **Small samples, small models:** 40 + 40 held-out cases and 48 independent ones, on free-tier Gemini and Gemma; the own-Cypher arm ran on Gemini only (Gemma's free tier was overloaded).
-- **Scans are tested on synthetic pages:** clean PDFs and phone photos read perfectly; poor photos are right 95–97.5% of the time, and a misread both reads share still gets through.
-- **Not legal advice.** The built-in rules are generic and the jurisdiction is fictional; real local law belongs in a [rule pack](docs/rules.md#your-own-rules-rule-packs-for-a-jurisdiction), written and reviewed by people who know it.
+- **The main benchmarks are synthetic, and the rules and cases share an author.** That is why the hard tier was written after a rule freeze, why 48 cases were written by an independent author (95.8%), and why the chain rule is measured on real records against blind human labels.
+- **Real public records can only test the chain and date rules** (registers do not publish a power of attorney's terms or mortgage payoffs), and vehicles are tested on synthetic cases only.
+- **Not legal advice.** The built-in rules are generic; real local law belongs in a [rule pack](docs/rules.md#your-own-rules-rule-packs-for-a-jurisdiction), written and reviewed by people who know it.
 
 [All limitations →](docs/benchmark.md#limitations--please-read)
 
