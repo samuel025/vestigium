@@ -45,48 +45,50 @@ Every number comes with raw runs in [`results/`](results/), a one-command rerun,
 
 ## One investigation, in 60 seconds
 
-*(A property here; the [vehicle case](https://vestigium-demo.vercel.app/app.html?case=veh-004) works the same way: a car whose odometer runs backwards between two sales, with the same proof trail, later-owners walk and replay.)*
-
-Open the [demo case](https://vestigium-demo.vercel.app/app.html?case=prop-014): 12 sales of one property, and a title summary saying it is clear.
+Open the [demo house](https://vestigium-demo.vercel.app/app.html?case=prop-014) (12 sales, a title summary saying it is clear) or the [demo car](https://vestigium-demo.vercel.app/app.html?case=veh-004) (an odometer that runs backwards). Same steps for both:
 
 1. **Would you buy it?** *"No, not on this evidence. The chain breaks at T5, and 7 later sales rest on it."*
-2. **Where does it break, and what proves it?** Sale T5 was signed in May 2019 by an agent whose power of attorney had expired that January. The proof is **2 records out of 18**: the deed and the power of attorney, quoted word for word.
-3. **Was the signer allowed?** Every question a title examiner would ask, each with ✓ or ✗: in force that day? granted by the seller? covers selling? revoked? signed by the named agent?
-4. **What else does it break?** Seven later owners bought through T5. Their sales look clean; their title still rests on a broken one.
-5. **What could you have known?** T5 was signed on 1 May and filed on 4 May. Anyone checking the register in between was told the chain was **clean**. Vestigium answers both questions: what was *true*, and what could be *known*.
-6. **What would fix it?** A ratification by the seller, tested on a throwaway copy of the graph: the verdict turns clean.
-7. **Watch it happen.** *Replay the history* grows the graph sale by sale. On 1 May 2019 T5 appears and the verdict still reads CLEAN, because nobody has filed it yet; on 4 May it reaches the register and turns DEFECTIVE. *Show the damage* then sends a shockwave through the seven sales built on it.
+2. **What proves it?** T5 was signed in May 2019 by an agent whose power of attorney expired that January. The proof is **2 records out of 18**, quoted word for word, and every question a title examiner would ask gets a ✓ or ✗.
+3. **What else does it break?** Seven later owners bought through T5. Their sales look clean; their title rests on a broken one.
+4. **What could you have known?** T5 was signed 1 May and filed 4 May. Anyone who checked the register in between was told **clean**.
+5. **Watch it happen.** *Replay the history* grows the graph sale by sale and the verdict flips on 4 May; *Show the damage* sends a shockwave through the seven sales built on T5; *What would fix it* tests a ratification on a throwaway copy of the graph and the verdict turns clean.
 
 ![A finding, its minimal proof and the exact passages](docs/img/app-proof.png)
 
 ## What makes it different
 
-- **It reads whatever you have.** Paste deeds and liens in any wording, or upload a PDF or a phone photo. A Gemini reader copies the facts into the graph and shows you every one it read; each scan is read twice, and any record where the two reads disagree is flagged for a human. Nothing unreadable is ever called clean.
-- **It investigates authority, not just documents.** Most broken chains break where someone signs *for* the owner. Five rules check the power of attorney the way a title examiner would, each as a graph pattern (`GRANTED_BY` must point at the seller; `REVOKED_BY` must not predate the signing, *as known on the date you ask*). [The rules →](docs/rules.md)
-- **Property and vehicles, one engine.** 12 property rules (chain, double sale, unreleased mortgage, five authority checks, gaps) and 6 vehicle rules (titled owner, unreleased lien, a salvage brand dropped from a later title, an odometer that goes backwards, gaps). Same graph model, same verdicts, same proof trail.
-- **Your jurisdiction's law, as Cypher, not code.** Title law varies by state and country, so a legal team can add a **rule pack**: a reviewable TOML file that extends the built-in rules, switches off any that do not apply, and adds its own Cypher checks (e.g. *a deed not recorded within 90 days is void*). Packs are validated on a read-only Relate store when they load, and their findings get the full proof trail. [Rule packs →](docs/rules.md#your-own-rules-rule-packs-for-a-jurisdiction)
-- **It follows the damage.** One broken sale is not the end of it: a graph walk along `FOLLOWS` marks every later sale whose chain of title passes through it.
-- **It keeps two kinds of time.** Every fact has the date it took effect and the date it reached the register. Two controls and a verdict grid show the difference, which is exactly where buyers get caught out.
-- **It says "I don't know" when it doesn't.** A missing record gives *inconclusive*, names the missing record, and accuses no one.
-- **It proves things minimally.** Each finding comes with the smallest set of records it rests on (on average 1.8 of 10.3), and with the record that would fix it.
-- **You can step inside the graph.** Hover a node to light up its neighbours, drag the graph apart, replay the history with the verdict changing live, send a shockwave through the damage, walk the chain link by link, or *remove a relationship* and watch the engine react. Every rule's exact Cypher sits beside it with the rows it returns; edit it and run your own on a store opened with Relate's `read_only=True`, so Relate itself refuses any write.
-- **It plugs into your AI assistant.** An MCP server lets Claude (or any MCP client) hand Vestigium a dossier: the assistant reads, Vestigium's rules decide, and every cited record comes back word for word.
+- **It reads whatever you have.** Paste deeds in any wording, or upload a PDF or phone photo. The reader copies facts into the graph and shows every one; each scan is read twice, and any disagreement is flagged for a human.
+- **It investigates authority, not just documents.** Most broken chains break where someone signs *for* the owner. Five rules check a power of attorney the way a title examiner would, each as a graph pattern. [The rules →](docs/rules.md)
+- **It follows the damage.** A graph walk along `FOLLOWS` marks every later sale that rests on a broken one.
+- **Your jurisdiction's law, as Cypher.** A **rule pack** is a reviewable TOML file that extends the built-in rules, switches off any that do not apply, and adds its own Cypher checks (e.g. *a deed not recorded within 90 days is void*). Validated on a read-only Relate store when it loads. [Rule packs →](docs/rules.md#your-own-rules-rule-packs-for-a-jurisdiction)
+- **You can step inside the graph.** Hover, drag, replay, walk the chain, or *remove a relationship* and watch the engine react. Every rule's Cypher sits beside its result; edit it and run your own on a `read_only=True` store.
+- **It plugs into your AI assistant** over MCP: the assistant reads, Vestigium's rules decide.
+
+## Beyond property and cars
+
+Underneath, Vestigium is a general **provenance, authority and encumbrance** engine: Asset → Transfer → Party, with Authority, Claim and two dates on every fact. Anywhere a high-value asset passes through a paper trail and one invalid past transfer voids everything after it, a rule pack is the starting point:
+
+| Sector | The break it would catch |
+|---|---|
+| **Aircraft, ships, heavy equipment** | a prior equipment mortgage never discharged before refinancing; a missing airworthiness or class sign-off |
+| **M&A, cap tables, patents** | the missing IP assignment from an early contractor; an equity grant no board approved |
+| **Art, luxury goods, supply chains** | a gap in the custody chain; a missing export permit |
+| **Trade finance** | one bill of lading pledged to two banks (the "sold twice" rule, on cargo) |
+| **Loans and securitisation** | a note holder without an unbroken chain of assignments from the original lender |
+| **Land registries, e.g. Nigeria** | a double allocation of one plot; a missing Governor's Consent or forged power of attorney, encoded as a local rule pack |
+
+We have tested property and vehicles; the rest follows from the same graph model, and a pack for each is the work of someone who knows that field.
 
 ## How it uses Relate
 
-**Mode: single file for the store you can inspect, in memory for the investigations.**
+**Mode: single file for the stores you can inspect, in memory for investigations.** Ownership *is* a graph (who sold, who bought, which sale follows which, who signed under what authority, which claim was open), so every check is a short Cypher query, not a pile of Python.
 
-- **Single file, [`vestigium.rl`](vestigium.rl):** the persistent demo store, one synthetic house with a planted defect. It is a binary Relate file, so open it with Relate, not a text editor: `uv run python -m vestigium.inspect_store` lists what is inside (nodes, relationships, the 12 sales), and `uv run python -m vestigium.inspect_store "MATCH (p:Party) RETURN p.name"` runs your own read-only Cypher. Rebuild it with `uv run python -m vestigium.build_store`.
-- **Single file, [`vestigium_real.rl`](vestigium_real.rl):** the same, for **real public deeds**: 74 anonymised lots from NYC (ACRIS) and Philadelphia, one graph per lot, side by side. Rebuild with `uv run python -m vestigium.build_real_store`; open with `uv run python -m vestigium.inspect_store --real`. The rules give the same verdict on it as in the app on all 74.
-- **In memory, one graph per investigation:** a pasted dossier becomes a fresh throwaway graph, so cases never touch each other and "what would fix it" can copy the graph and test a hypothetical record.
-- **Why:** an investigation is a self-contained case, so an embedded graph needs no server. The file mode is there because judges (and lawyers) should be able to open the evidence, not take our word for it.
-- **What the graph models:** Asset, Party, Transfer (`FROM`, `TO`, `MOVES`, `FOLLOWS`), Claim, Authority (`ACTED_UNDER`, `GRANTED_BY`), Document and Passage (`EVIDENCED_BY`). Every one of the 18 rules is a Cypher query over that graph.
+- **Single file, [`vestigium.rl`](vestigium.rl):** the synthetic demo house with a planted defect. **[`vestigium_real.rl`](vestigium_real.rl):** 74 anonymised **real** lots (NYC ACRIS and Philadelphia); the rules give the same verdict on it as in the app on all 74. They are binary Relate files: `uv run python -m vestigium.inspect_store` (add `--real` for the real one) lists what is inside, and `... inspect_store "MATCH (p:Party) RETURN p.name"` runs your own read-only Cypher. Rebuild with `vestigium.build_store` / `vestigium.build_real_store`.
+- **In memory, one graph per investigation:** a pasted dossier becomes a fresh throwaway graph, so cases never touch each other and *what would fix it* can copy the graph and test a hypothetical record.
+- **Why:** an investigation is a self-contained case, so an embedded graph needs no server; the files are there so judges and lawyers can open the evidence instead of taking our word for it.
+- **What the graph models:** Asset, Party, Transfer (`FROM`, `TO`, `MOVES`, `FOLLOWS`), Claim, Authority (`ACTED_UNDER`, `GRANTED_BY`), Document and Passage (`EVIDENCED_BY`). Data lives in the two `.rl` files at the repo root, `data/` and `results/`.
 
-**Where the data lives:** `vestigium.rl` (the synthetic demo house) and `vestigium_real.rl` (real deeds) at the repo root; case data in `data/`; benchmark results in `results/`.
-
-## Why Relate
-
-Ownership *is* a graph: who sold, who bought, which sale each one follows, who signed under what authority, which claim was open. So every check is a short Cypher pattern on Relate, not a pile of Python. "Did the seller grant this power of attorney?" reads:
+"Did the seller grant this power of attorney?" reads:
 
 ```cypher
 MATCH (t:Transfer)-[:ACTED_UNDER]->(au:Authority)-[:GRANTED_BY]->(pr:Party), (g:Party)-[:FROM]->(t)
@@ -94,7 +96,7 @@ WHERE pr <> g AND NOT EXISTS { (t)-[:ACTED_UNDER]->(ok:Authority) WHERE ok <> au
 RETURN t.id AS transfer, pr.name + ' granted the power of attorney, but ' + g.name + ' was the seller' AS detail
 ```
 
-and "which later sales rest on this broken one?" is a single variable-length traversal:
+and "which later sales rest on this broken one?" is one variable-length traversal:
 
 ```cypher
 MATCH (later:Transfer)-[:FOLLOWS*1..60]->(t:Transfer {id:$t})
@@ -102,13 +104,7 @@ WHERE later.effective <= date($as_of) AND later.recorded <= date($known)
 RETURN DISTINCT later.id
 ```
 
-What Relate gives the project, concretely:
-
-- **One embedded graph per case, no server.** Each investigation is its own in-memory Relate graph, so thousands of test cases run side by side without a server and never touch each other.
-- **Cheap copies for "what if".** *What would fix it* copies the graph into a throwaway instance, adds a hypothetical record (a release, a ratification, a missing deed) and reruns every rule.
-- **Read-only stores as a safety guarantee.** User queries, and every rule in a custom rule pack, run on a store opened with `read_only=True`: a write is refused by Relate, not by a keyword filter.
-- **Real openCypher.** Nested `EXISTS { }` subqueries, pattern comprehensions for evidence, variable-length `FOLLOWS*` walks and date arithmetic (`duration('P90D')`), which is what lets a legal team write a rule pack without Python.
-- **A file anyone can open.** The demo store is one persistent file, [`vestigium.rl`](vestigium.rl).
+What Relate gives us: **no server** (thousands of cases side by side), **cheap copies** for "what if", **`read_only=True`** so Relate itself refuses any write from user queries or rule packs, and **real openCypher** (nested `EXISTS { }`, pattern comprehensions, `FOLLOWS*` walks, `duration('P90D')`), which is what lets a legal team write a rule pack without Python.
 
 ![The graph lab: hover a sale to see its neighbours and the rule that fired; replay the history; show the damage](docs/img/graph-lab.png)
 
@@ -196,20 +192,6 @@ uv run python -m vestigium.serve         # then open http://127.0.0.1:8000/app.h
 **From your own AI assistant (MCP).** `claude mcp add vestigium -- uv run --directory /path/to/vestigium python -m vestigium.mcp_server`, then ask it to check a dossier. Your assistant reads; Vestigium's rules decide. [Details →](docs/using-it.md)
 
 **Check our claims.** `uv run pytest -q` (89 tests, no network) · `uv run python -m vestigium.bench --arms D --split hard` · `uv run python -m vestigium.philly fetch --n 10000 && uv run python -m vestigium.philly`
-
-<details><summary><b>Words you will see</b></summary>
-
-| Word | Meaning |
-|---|---|
-| **Chain** | the list of sales of one property or vehicle, oldest first |
-| **Grantor / grantee** | the seller / the buyer on a deed |
-| **Lien** | a claim on the property, usually a loan, that should be released before a sale |
-| **Power of attorney** | written permission for someone to sign for the owner, valid only between set dates |
-| **Recorded** | the date a deed reached the public register, often weeks after it was signed |
-| **Salvage brand** | a mark on a vehicle title saying it was written off; it must stay on every later title |
-| **Rule** | one named check, e.g. `PROP-CHAIN`: the seller must be the previous buyer ([all 18](docs/rules.md)) |
-
-</details>
 
 ## Honest limits
 
