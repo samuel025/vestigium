@@ -28,7 +28,7 @@ Then ask: *"Use vestigium to check the dossier for prop-014 and explain the verd
 
 ## Running it locally: details
 
-See *How to use it* in the [README](../README.md#how-to-use-it) for the commands. Inspect the persistent store with any Relate client:
+See *How to use it* in the [README](../README.md#setup-and-run) for the commands. Inspect the persistent store with any Relate client:
 
 ```python
 import relate; db = relate.connect("vestigium.rl")
