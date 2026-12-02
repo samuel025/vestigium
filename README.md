@@ -68,7 +68,7 @@ Open the [demo house](https://vestigium-demo.vercel.app/app.html?case=prop-014) 
 - **It investigates authority, not just documents.** Most broken chains break where someone signs *for* the owner. Five rules check a power of attorney the way a title examiner would, each as a graph pattern. [The rules →](docs/rules.md)
 - **It follows the damage.** A graph walk along `FOLLOWS` marks every later sale that rests on a broken one.
 - **Your jurisdiction's law, as Cypher.** A **rule pack** is a reviewable TOML file that extends the built-in rules, switches off any that do not apply, and adds its own Cypher checks (e.g. *a deed not recorded within 90 days is void*). Validated on a read-only Relate store when it loads. [Rule packs →](docs/rules.md#your-own-rules-rule-packs-for-a-jurisdiction)
-- **You can step inside the graph.** Hover, drag, replay, walk the chain, or *remove a relationship* and watch the engine react. Every rule's Cypher sits beside its result; edit it and run your own on a `read_only=True` store.
+- **You can step inside the graph.** Hover, drag, replay, walk the chain, or *remove a relationship* and watch the engine react. Every rule's Cypher sits beside its result; edit it and run your own: it executes on **Relate compiled to WebAssembly, inside your browser tab**, on the case's graph, with writes refused.
 - **It plugs into your AI assistant** over MCP: the assistant reads, Vestigium's rules decide.
 
 ## Beyond property and cars
@@ -91,6 +91,7 @@ We have tested property and vehicles; the rest follows from the same graph model
 **Mode: single file for the stores you can inspect, in memory for investigations.** Ownership *is* a graph (who sold, who bought, which sale follows which, who signed under what authority, which claim was open), so every check is a short Cypher query, not a pile of Python.
 
 - **Single file, [`vestigium.rl`](vestigium.rl):** the synthetic demo house with a planted defect. **[`vestigium_real.rl`](vestigium_real.rl):** 74 anonymised **real** lots (NYC ACRIS and Philadelphia); the rules give the same verdict on it as in the app on all 74. They are binary Relate files: `uv run python -m vestigium.inspect_store` (add `--real` for the real one) lists what is inside, and `... inspect_store "MATCH (p:Party) RETURN p.name"` runs your own read-only Cypher. Rebuild with `vestigium.build_store` / `vestigium.build_real_store`.
+- **In your browser (Relate WebAssembly):** the hosted app loads `@relate/relate-wasm` (7 MB, fetched on first use) and builds the case's graph in the tab. The **Run on Relate** button, edited queries and *remove a relationship* then execute on the visitor's own machine with no server, and show `Ran live on Relate in your browser · N ms`. Across 106 cases (property, vehicle and real lots) the browser engine reaches the same verdict as the precomputed result on all 106; across all 138 benchmark cases the same findings as the Python engine. Writes are refused and each run gets a fresh graph. Only reading documents (Gemini) needs the local server.
 - **In memory, one graph per investigation:** a pasted dossier becomes a fresh throwaway graph, so cases never touch each other. *What would fix it* runs inside a **Relate transaction**: open it, add the hypothetical record (a release, a ratification, a missing deed), rerun every rule, report the difference, then **roll back**, and the graph is checked to be exactly as it was.
 - **Why:** an investigation is a self-contained case, so an embedded graph needs no server; the files are there so judges and lawyers can open the evidence instead of taking our word for it.
 - **What the graph models:** Asset, Party, Transfer (`FROM`, `TO`, `MOVES`, `FOLLOWS`), Claim, Authority (`ACTED_UNDER`, `GRANTED_BY`), Document and Passage (`EVIDENCED_BY`). Data lives in the two `.rl` files at the repo root, `data/` and `results/`.
@@ -111,7 +112,7 @@ WHERE later.effective <= date($as_of) AND later.recorded <= date($known)
 RETURN DISTINCT later.id
 ```
 
-What Relate gives us: **no server** (thousands of cases side by side), **transactions** for "what if" (add a hypothetical record, rerun, roll back), **`read_only=True`** so Relate itself refuses any write from user queries or rule packs, and **real openCypher** (nested `EXISTS { }`, pattern comprehensions, `FOLLOWS*` walks, `duration('P90D')`), which is what lets a legal team write a rule pack without Python.
+What Relate gives us: **no server** (thousands of cases side by side, and the same engine runs in a browser tab), **transactions** for "what if" (add a hypothetical record, rerun, roll back), **`read_only=True`** so Relate itself refuses any write from user queries or rule packs, and **real openCypher** (nested `EXISTS { }`, pattern comprehensions, `FOLLOWS*` walks, `duration('P90D')`), which is what lets a legal team write a rule pack without Python.
 
 ![The graph lab: hover a sale to see its neighbours and the rule that fired; replay the history; show the damage](docs/img/graph-lab.png)
 

@@ -265,6 +265,7 @@ body.gfs{overflow:hidden}
 #help p,#help li{font-size:14px;color:var(--tx);line-height:1.55}#help ol,#help ul{padding-left:20px;margin:6px 0}
 #help .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 #help .x{position:sticky;top:0;float:right}
+.livebadge{font-size:11.5px;color:var(--mut,#9aa3b2);padding:6px 2px 8px}.livebadge b{color:var(--hi,#7ee0c3)}.livebadge .ok{color:#7ee0c3}.livebadge .no{color:#ff8a80}
 </style></head><body>
 <div class="atmo"><i class="b1"></i><i class="b2"></i><i class="c1"></i></div>
 <div class="wrap">
@@ -358,7 +359,7 @@ body.gfs{overflow:hidden}
     <div class="inspect" id="labinsp"></div>
     <div class="walklog" id="walklog"></div>
     <div class="labres" id="labres"></div>
-    <div class="cy"><h2>Cypher <small>the exact query the engine runs. Edit it and run your own (needs the local server). Click a row to light it up in the graph.</small></h2>
+    <div class="cy"><h2>Cypher <small>the exact query the engine runs. Edit it and run your own: it runs on Relate in your browser. Click a row to light it up in the graph.</small></h2>
       <div class="tabs" id="cytabs"></div>
       <div class="cygrid"><div><textarea class="cyin" id="cyin" spellcheck="false" aria-label="Cypher query"></textarea><div class="cymeta" id="cymeta"></div></div><div class="cyres" id="cyres"></div></div>
     </div>
@@ -722,19 +723,28 @@ function cyTabs(){const E=eff(),fire=new Map();E.items.forEach(f=>{if(f.t==='def
   const rs=[...labRules()].sort((a,b)=>(fire.has(b.id)?1:0)-(fire.has(a.id)?1:0));
   $('cytabs').innerHTML=Object.entries(LAB.presets).map(([k,p])=>`<button class="tab pre ${L.tab==='pre:'+k?'on':''}" data-tab="pre:${k}" title="${esc(p.text)}">${esc(p.title)}</button>`).join('')+
     rs.map(r=>`<button class="tab ${L.tab==='rule:'+r.id?'on':''}" data-tab="rule:${r.id}" title="${esc(r.text)}"><i class="${fire.get(r.id)||''}"></i>${esc(r.id)}</button>`).join('')}
+function liveBadge(){const v=L.live;if(!v)return'';if(v.err)return'';return`<div class="livebadge"><b>Ran live on Relate</b> in your browser (WebAssembly) · ${v.ms} ms · ${v.n} row${v.n===1?'':'s'}${v.same===true?' · <span class="ok">matches the precomputed result ✓</span>':v.same===false?' · <span class="no">differs from the precomputed result</span>':''}</div>`}
 function cyTable(){const r=L.res,box=$('cyres');
   if(L.busy){box.innerHTML='<div class="empty">Running on Relate…</div>';return}
   if(!r){box.innerHTML='';return}if(r.error){box.innerHTML=`<div class="cyerr">${esc(r.error)}</div>`;return}
-  if(!r.rows.length){box.innerHTML=`<div class="empty"><b style="color:var(--hi)">0 rows.</b> ${(L.tab||'').startsWith('rule:')?'The pattern matched nothing in this graph, which means this check passes.':'The query matched nothing.'}</div>`;return}
-  box.innerHTML=`<table><thead><tr>${r.columns.map(k=>`<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${r.rows.map((row,i)=>`<tr data-r="${i}" class="${L.rowSel===i?'sel':''}">${r.columns.map(k=>`<td class="${k==='detail'?'w':''}">${esc(fmt(row[k]))}</td>`).join('')}</tr>`).join('')}</tbody></table>`+(r.truncated?`<div class="empty">Showing the first ${r.rows.length} of ${r.total} rows.</div>`:'')}
+  if(!r.rows.length){box.innerHTML=liveBadge()+`<div class="empty"><b style="color:var(--hi)">0 rows.</b> ${(L.tab||'').startsWith('rule:')?'The pattern matched nothing in this graph, which means this check passes.':'The query matched nothing.'}</div>`;return}
+  box.innerHTML=liveBadge()+`<table><thead><tr>${r.columns.map(k=>`<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${r.rows.map((row,i)=>`<tr data-r="${i}" class="${L.rowSel===i?'sel':''}">${r.columns.map(k=>`<td class="${k==='detail'?'w':''}">${esc(fmt(row[k]))}</td>`).join('')}</tr>`).join('')}</tbody></table>`+(r.truncated?`<div class="empty">Showing the first ${r.rows.length} of ${r.total} rows.</div>`:'')}
 function cyMeta(){const p=`$asset = '${esc(cur.asset||(cur.nodes.find(n=>n.label==='Asset')||{}).id||'')}' · $as_of = '${cur.as_of}' · $known = '${cur.as_of}'`;
   $('cymeta').innerHTML=`<button class="btn" id="cyrun">Run on Relate</button><button class="btn2" id="cyreset">Reset the query</button><span class="note"><code>${p}</code></span>`}
-async function cyRun(){const text=$('cyin').value,orig=tabCypher(L.tab||''),same=text.trim()===orig.trim();L.rowSel=null;
-  if(same&&(L.tab||'').startsWith('rule:')){L.res=ruleRows(L.tab.slice(5))}
-  else if(same&&(L.tab||'').startsWith('pre:')&&!L.removed&&cur.presets&&cur.presets[L.tab.slice(4)]){L.res=cur.presets[L.tab.slice(4)]}
-  else if(!SERVER){L.res={error:'Running a different or edited query needs the local server: uv run python -m vestigium.serve'}}
-  else{L.busy=true;cyTable();try{const body={...labBody(),query:text};if(L.removed)body.remove=L.removed.split('>');const r=await fetch('/api/cypher',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});L.res=await r.json()}catch(e){L.res={error:'Could not reach the local server.'}}L.busy=false}
-  cyTable();labDraw()}
+async function cyRun(){const text=$('cyin').value,tab=L.tab||'',orig=tabCypher(tab),same=text.trim()===orig.trim(),id=L.runId=(L.runId||0)+1;L.rowSel=null;L.live=null;
+  const cached=same&&tab.startsWith('rule:')?ruleRows(tab.slice(5)):same&&tab.startsWith('pre:')&&!L.removed&&cur.presets&&cur.presets[tab.slice(4)]?cur.presets[tab.slice(4)]:null;
+  const rem=L.removed?L.removed.split('>'):null;
+  if(cached){L.res=cached;L.busy=false}else{L.busy=true}
+  cyTable();labDraw();
+  /* run it for real: Relate compiled to WebAssembly, in this tab, on this case's graph */
+  let live=null;if(window.RelateLive)live=await RelateLive.run(cur,text,rem);
+  if(id!==L.runId)return;
+  if(live){L.live={ms:live.ms,n:live.total,err:live.error};
+    if(!cached)L.res=live;else if(!live.error)L.live.same=live.total===(cached.rows||[]).length}
+  else if(!cached){
+    if(!SERVER){L.res={error:'Could not start Relate in the browser, and the local server is not running: uv run python -m vestigium.serve'}}
+    else{try{const body={...labBody(),query:text};if(rem)body.remove=L.removed.split('>');const r=await fetch('/api/cypher',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});L.res=await r.json()}catch(e){L.res={error:'Could not reach the local server.'}}}}
+  L.busy=false;cyTable();labDraw()}
 function labTab(k,run=true){L.tab=k;$('cyin').value=tabCypher(k);cyTabs();if(run)return cyRun()}
 
 /* ---- walk the chain: traverse FOLLOWS from the newest transfer back to the root, checking every link ---- */
@@ -762,8 +772,9 @@ function walkClear(){stopWalk();L.walk=null;$('walklog').innerHTML=''}
 /* ---- remove / restore a relationship ---- */
 async function labRemove(key){const[a,t,b]=key.split('>');walkClear();let o=cur.rm&&cur.rm[key];
   if(o)o={verdict:o.v,new:o.new,gone:o.gone};
+  else if(window.RelateLive){o=await RelateLive.removeEdge(cur,labRules(),[a,t,b]);if(o.error){$('labres').innerHTML=`<div class="cyerr">${esc(o.error)}</div>`;return}}
   else if(SERVER){try{const r=await fetch('/api/remove',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...labBody(),edge:[a,t,b]})});o=await r.json();if(o.error){$('labres').innerHTML=`<div class="cyerr">${esc(o.error)}</div>`;return}}catch(e){noServer();return}}
-  else{$('labres').innerHTML='<div class="cyerr">This case is not precomputed. Run the local server to remove relationships from a pasted dossier: uv run python -m vestigium.serve</div>';return}
+  else{$('labres').innerHTML='<div class="cyerr">Could not start Relate in the browser. Run the local server to remove relationships: uv run python -m vestigium.serve</div>';return}
   L.removed=key;L.rm={verdict:o.verdict,new:o.new,gone:o.gone};L.edge=key;
   labAfter();const first=L.rm.new[0];if(first)labTab('rule:'+first.rule);else cyRun()}
 function labRestore(){walkClear();L.removed=null;L.rm=null;labAfter();cyRun()}
@@ -903,4 +914,6 @@ if(P.get('walk'))walkStart();
 if(P.get('graph')||P.get('remove')||P.get('walk'))setTimeout(()=>$('graphcard').scrollIntoView({block:'start'}),250);
 if(P.get('step')!==null||P.get('valid')!==null){if(P.get('step')!==null)step=Math.min(+P.get('step'),cur.kdates.length-1);if(P.get('valid')!==null){vstep=Math.min(+P.get('valid'),cur.vdates.length-1);LOCK=false}else vstep=idxLE(cur.vdates,cur.kdates[step]);syncSliders();render()}
 if(P.get('gap'))showGap();
-</script></body></html>
+</script><script type="module" src="relate/live.js"></script>
+<script>setTimeout(()=>{window.RelateLive&&RelateLive.warm()},2500);addEventListener('relatelive',()=>setTimeout(()=>RelateLive.warm(),2500))</script>
+</body></html>

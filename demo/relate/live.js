@@ -1,0 +1,84 @@
+// Relate running in the visitor's own browser (Relate compiled to WebAssembly, @relate/relate-wasm, Apache-2.0).
+// Builds the case's graph in memory, runs the rules' own Cypher (or the visitor's edited query) and returns rows in the
+// same shape the local server returns. Nothing leaves the page. Loaded lazily: the 7 MB engine is fetched on first use.
+const WRITE = /\b(create|merge|delete|detach|set|remove|drop|call|load|foreach|index|constraint)\b/i;
+const STR = /'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"/g;
+const DATES = new Set(["effective", "recorded", "valid_from", "valid_to", "died", "died_recorded"]);
+
+let ready = null;
+function load() {
+  if (!ready) ready = import("./relate.js").then(async (m) => { await m.default(new URL("./relate_bg.wasm", import.meta.url)); return m.RelateDb; });
+  return ready;
+}
+
+const wire = (db, q, p) => {
+  const r = JSON.parse(db.execute(q, p ? JSON.stringify(p) : null));
+  if (r.error) throw new Error(r.error);
+  return r;
+};
+
+function guard(q) {
+  if (!q || !q.trim()) return "Type a query first.";
+  if (q.length > 2000) return "Query too long (max 2000 characters).";
+  const bare = q.replace(/\/\/[^\n]*/g, "").replace(STR, "''");
+  if (bare.trim().replace(/;$/, "").includes(";")) return "One statement at a time.";
+  const m = bare.match(WRITE);
+  if (m) return "This console is read-only: '" + m[0].toUpperCase() + "' is not allowed.";
+  if (!/\b(match|return|with|unwind)\b/i.test(bare)) return "Start with MATCH … RETURN …";
+  return null;
+}
+
+// a fresh graph per call, so nothing a query does can outlive it
+async function build(c, removed) {
+  const Db = await load(), db = new Db();
+  for (const n of c.nodes) {
+    const { label, ...props } = n;
+    const sets = Object.keys(props).map((k) => (DATES.has(k) && props[k] ? k + ": date($" + k + ")" : k + ": $" + k)).join(", ");
+    wire(db, "CREATE (:" + label + " {" + sets + "})", props);
+  }
+  for (const r of c.rels) {
+    if (removed && r[0] === removed[0] && r[1] === removed[1] && r[2] === removed[2]) continue;
+    wire(db, "MATCH (a {id:$a}), (b {id:$b}) CREATE (a)-[:" + r[1] + "]->(b)", { a: r[0], b: r[2] });
+  }
+  return db;
+}
+
+const params = (c) => {
+  const a = c.asset || (c.nodes.find((n) => n.label === "Asset") || {}).id;
+  return { asset: a, as_of: c.as_of, known: c.as_of };
+};
+
+const plain = (v) => (v && typeof v === "object" && !Array.isArray(v) && v.labels ? { _node: v.labels, ...(v.properties || {}) } : v);
+
+async function run(c, query, removed, limit = 100) {
+  const err = guard(query);
+  if (err) return { error: err };
+  const t0 = performance.now();
+  try {
+    const db = await build(c, removed), r = wire(db, query, params(c));
+    const cols = r.columns && r.columns.length ? r.columns : r.rows[0] ? Object.keys(r.rows[0]) : [];
+    return { columns: cols, rows: r.rows.slice(0, limit).map((row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, plain(v)]))),
+      truncated: r.rows.length > limit, total: r.rows.length, ms: Math.round(performance.now() - t0), live: true };
+  } catch (e) {
+    return { error: "Relate could not run that: " + String(e.message || e).split("\n")[0].slice(0, 160) };
+  }
+}
+
+// every rule of the pack on one graph -> findings and missing records
+async function check(c, rules, removed) {
+  const db = await build(c, removed), p = params(c), found = {};
+  for (const r of rules) for (const row of wire(db, r.cypher, p).rows) found[r.id + "@" + row.transfer] = { ...row, rule: r.id, kind: r.kind === "gap" ? "gap" : "defect" };
+  const vals = Object.values(found);
+  return { found, verdict: vals.some((f) => f.kind === "defect") ? "defective" : vals.length ? "inconclusive" : "clean" };
+}
+
+// what does the engine say with one relationship gone? same answer shape as the server's /api/remove
+async function removeEdge(c, rules, edge) {
+  const t0 = performance.now(), before = await check(c, rules), after = await check(c, rules, edge);
+  return { verdict: after.verdict, before: before.verdict, ms: Math.round(performance.now() - t0), live: true,
+    new: Object.entries(after.found).filter(([k]) => !(k in before.found)).map(([k, f]) => ({ key: k, rule: f.rule, transfer: f.transfer, detail: f.detail, evidence: f.evidence || [], missing: f.missing, kind: f.kind })),
+    gone: Object.keys(before.found).filter((k) => !(k in after.found)) };
+}
+
+window.RelateLive = { run, removeEdge, warm: load };
+window.dispatchEvent(new Event("relatelive"));
