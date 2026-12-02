@@ -54,6 +54,17 @@ Open the [demo case](https://vestigium-demo.vercel.app/app.html?case=prop-014): 
 - **You can step inside the graph.** Hover a node to light up its neighbours, drag the graph apart, replay the history with the verdict changing live, send a shockwave through the damage, walk the chain link by link, or *remove a relationship* and watch the engine react. Every rule's exact Cypher sits beside it with the rows it returns; edit it and run your own on a store opened with Relate's `read_only=True`, so Relate itself refuses any write.
 - **It plugs into your AI assistant.** An MCP server lets Claude (or any MCP client) hand Vestigium a dossier: the assistant reads, Vestigium's rules decide, and every cited record comes back word for word.
 
+## How it uses Relate
+
+**Mode: single file for the store you can inspect, in memory for the investigations.**
+
+- **Single file, [`vestigium.rl`](vestigium.rl):** the persistent demo store, one synthetic house with a planted defect. Open it yourself: `uv run python -c "import relate; print(relate.connect('vestigium.rl', read_only=True).execute('MATCH (t:Transfer) RETURN t.id, t.effective ORDER BY t.effective').data())"`. Rebuild it with `uv run python -m vestigium.build_store`.
+- **In memory, one graph per investigation:** a pasted dossier becomes a fresh throwaway graph, so cases never touch each other and "what would fix it" can copy the graph and test a hypothetical record.
+- **Why:** an investigation is a self-contained case, so an embedded graph needs no server. The file mode is there because judges (and lawyers) should be able to open the evidence, not take our word for it.
+- **What the graph models:** Asset, Party, Transfer (`FROM`, `TO`, `MOVES`, `FOLLOWS`), Claim, Authority (`ACTED_UNDER`, `GRANTED_BY`), Document and Passage (`EVIDENCED_BY`). Every one of the 18 rules is a Cypher query over that graph.
+
+**Where the data lives:** `vestigium.rl` at the repo root; case data in `data/`; benchmark results in `results/`.
+
 ## Why Relate
 
 Ownership *is* a graph: who sold, who bought, which sale each one follows, who signed under what authority, which claim was open. So every check is a short Cypher pattern on Relate, not a pile of Python. "Did the seller grant this power of attorney?" reads:
