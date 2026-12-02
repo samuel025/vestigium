@@ -18,7 +18,7 @@ Vestigium rebuilds the ownership history as a **Relate graph**, checks every pas
 - **Deterministic rules:** 12 property rules and 6 vehicle rules, plus [rule packs](docs/rules.md#your-own-rules-rule-packs-for-a-jurisdiction) for your jurisdiction as plain Cypher. Same records, same answer, every time.
 - **Dual-read consensus:** scans and documents are read twice; any disagreement is flagged for a human, and nothing unreadable is ever called clean.
 - **Two kinds of time:** the date a sale took effect and the date it reached the register, so you see what was *true* versus what could be *known*.
-- **Minimal proof and "what would fix it":** the exact records behind a finding, quoted word for word, and a hypothetical fix (a lien release, a ratification) tested on a throwaway copy of the graph.
+- **Minimal proof and "what would fix it":** the exact records behind a finding, quoted word for word, and a hypothetical fix (a lien release, a ratification) tested inside a Relate transaction and rolled back.
 
 **For** home buyers, real-estate lawyers and title examiners; mortgage and auto lenders checking collateral; used-car buyers and dealers; and AI assistants (via MCP) that need a deterministic check before a high-stakes answer.
 
@@ -43,6 +43,13 @@ Every number comes with raw runs in [`results/`](results/), a one-command rerun,
 
 ---
 
+> **See Relate running, in 10 seconds** (after `uv sync`):
+> ```
+> $ uv run python -m vestigium.inspect_store "MATCH (t:Transfer)-[:ACTED_UNDER]->(a:Authority) RETURN t.id AS sale, a.id AS authority, a.valid_to AS expired"
+>    {'sale': 'T5', 'authority': 'AU1', 'expired': datetime.date(2019, 1, 17)}
+> ```
+> That is the persistent store [`vestigium.rl`](vestigium.rl) opened read-only. Sale T5 acted under a power of attorney that expired before it was signed.
+
 ## One investigation, in 60 seconds
 
 Open the [demo house](https://vestigium-demo.vercel.app/app.html?case=prop-014) (12 sales, a title summary saying it is clear) or the [demo car](https://vestigium-demo.vercel.app/app.html?case=veh-004) (an odometer that runs backwards). Same steps for both:
@@ -51,7 +58,7 @@ Open the [demo house](https://vestigium-demo.vercel.app/app.html?case=prop-014) 
 2. **What proves it?** T5 was signed in May 2019 by an agent whose power of attorney expired that January. The proof is **2 records out of 18**, quoted word for word, and every question a title examiner would ask gets a ✓ or ✗.
 3. **What else does it break?** Seven later owners bought through T5. Their sales look clean; their title rests on a broken one.
 4. **What could you have known?** T5 was signed 1 May and filed 4 May. Anyone who checked the register in between was told **clean**.
-5. **Watch it happen.** *Replay the history* grows the graph sale by sale and the verdict flips on 4 May; *Show the damage* sends a shockwave through the seven sales built on T5; *What would fix it* tests a ratification on a throwaway copy of the graph and the verdict turns clean.
+5. **Watch it happen.** *Replay the history* grows the graph sale by sale and the verdict flips on 4 May; *Show the damage* sends a shockwave through the seven sales built on T5; *What would fix it* tests a ratification inside a Relate transaction (then rolls it back) and the verdict turns clean.
 
 ![A finding, its minimal proof and the exact passages](docs/img/app-proof.png)
 
@@ -84,7 +91,7 @@ We have tested property and vehicles; the rest follows from the same graph model
 **Mode: single file for the stores you can inspect, in memory for investigations.** Ownership *is* a graph (who sold, who bought, which sale follows which, who signed under what authority, which claim was open), so every check is a short Cypher query, not a pile of Python.
 
 - **Single file, [`vestigium.rl`](vestigium.rl):** the synthetic demo house with a planted defect. **[`vestigium_real.rl`](vestigium_real.rl):** 74 anonymised **real** lots (NYC ACRIS and Philadelphia); the rules give the same verdict on it as in the app on all 74. They are binary Relate files: `uv run python -m vestigium.inspect_store` (add `--real` for the real one) lists what is inside, and `... inspect_store "MATCH (p:Party) RETURN p.name"` runs your own read-only Cypher. Rebuild with `vestigium.build_store` / `vestigium.build_real_store`.
-- **In memory, one graph per investigation:** a pasted dossier becomes a fresh throwaway graph, so cases never touch each other and *what would fix it* can copy the graph and test a hypothetical record.
+- **In memory, one graph per investigation:** a pasted dossier becomes a fresh throwaway graph, so cases never touch each other. *What would fix it* runs inside a **Relate transaction**: open it, add the hypothetical record (a release, a ratification, a missing deed), rerun every rule, report the difference, then **roll back**, and the graph is checked to be exactly as it was.
 - **Why:** an investigation is a self-contained case, so an embedded graph needs no server; the files are there so judges and lawyers can open the evidence instead of taking our word for it.
 - **What the graph models:** Asset, Party, Transfer (`FROM`, `TO`, `MOVES`, `FOLLOWS`), Claim, Authority (`ACTED_UNDER`, `GRANTED_BY`), Document and Passage (`EVIDENCED_BY`). Data lives in the two `.rl` files at the repo root, `data/` and `results/`.
 
@@ -104,7 +111,7 @@ WHERE later.effective <= date($as_of) AND later.recorded <= date($known)
 RETURN DISTINCT later.id
 ```
 
-What Relate gives us: **no server** (thousands of cases side by side), **cheap copies** for "what if", **`read_only=True`** so Relate itself refuses any write from user queries or rule packs, and **real openCypher** (nested `EXISTS { }`, pattern comprehensions, `FOLLOWS*` walks, `duration('P90D')`), which is what lets a legal team write a rule pack without Python.
+What Relate gives us: **no server** (thousands of cases side by side), **transactions** for "what if" (add a hypothetical record, rerun, roll back), **`read_only=True`** so Relate itself refuses any write from user queries or rule packs, and **real openCypher** (nested `EXISTS { }`, pattern comprehensions, `FOLLOWS*` walks, `duration('P90D')`), which is what lets a legal team write a rule pack without Python.
 
 ![The graph lab: hover a sale to see its neighbours and the rule that fired; replay the history; show the damage](docs/img/graph-lab.png)
 

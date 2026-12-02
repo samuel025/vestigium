@@ -47,3 +47,11 @@ def test_new_rules_change_nothing_on_the_80_benchmark_cases():
 def test_authority_cases_are_invariant_to_order_names_and_noise():
     for c in CASES[:6]:
         assert check_case(c, seed=3) == [] or all(not x for x in check_case(c, seed=3))
+
+
+def test_what_would_fix_it_runs_in_a_transaction_and_rolls_back():
+    from vestigium.whatif import build, would_fix
+    from vestigium.engine import run_checks
+    c = authority_cases()[0]
+    r = would_fix(c, c["key"]["fix"])
+    assert r["rolled_back"] is True and r["before_verdict"] == "defective" and r["verdict"] == "clean"
