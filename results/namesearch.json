@@ -1,0 +1,40 @@
+{
+ "source": "the 75 links the chain rule flagged in the blind-labelled Philadelphia sample (150 links, labelled by a person)",
+ "flagged": 75,
+ "false_alarms": 30,
+ "real_breaks": 45,
+ "relate_fulltext_two_fold_cross_validation": {
+  "false_alarms": 30,
+  "false_alarms_pre_sorted": 29,
+  "real_breaks": 45,
+  "real_breaks_wrongly_sorted": 2
+ },
+ "folds": [
+  {
+   "threshold": 0.49,
+   "false_alarms": 13,
+   "false_alarms_pre_sorted": 13,
+   "real_breaks": 25,
+   "real_breaks_wrongly_sorted": 2
+  },
+  {
+   "threshold": 0.59,
+   "false_alarms": 17,
+   "false_alarms_pre_sorted": 16,
+   "real_breaks": 20,
+   "real_breaks_wrongly_sorted": 0
+  }
+ ],
+ "threshold_used_in_the_product": 0.5,
+ "on_the_whole_sample_at_the_product_threshold": {
+  "false_alarms": 30,
+  "false_alarms_pre_sorted": 30,
+  "real_breaks": 45,
+  "real_breaks_wrongly_sorted": 2
+ },
+ "for_comparison_gemini_annotation": {
+  "false_alarms_pre_sorted": 27,
+  "real_breaks_wrongly_sorted": 2
+ },
+ "note": "the search never clears a flag: the rules still decide, the search only pre-sorts the flags a person should check first"
+}

@@ -69,3 +69,16 @@ The numbers above describe what the engine flags; they cannot say whether a flag
 - **Letting the AI clear flags is the most accurate (96.7%)**, but it lets those 2 through and it means the AI decides. Keeping the rules in charge and using the AI only to **label** flags keeps every real break and pre-sorts 27 of the 30 false alarms as "probable spelling variant", which is how a person would want to review them. This is the project's principle (the AI reads, the rules decide) measured on real data.
 
 **Limits.** One labeller; 150 links; one city; the question is name identity, so this measures the chain rule and the name matching, not the authority or lien rules. The 75/75 split oversamples flags, so precision here is not the precision on the whole register.
+
+
+## Name variants solved with Relate search
+
+The blind test left one weakness: 30 false alarms, every one the same person spelled differently by the register ("SEMMELRITH" / "SEMMELROTH"). `vestigium/namesearch.py` uses **Relate's full-text index with fuzzy matching** (`CREATE FULLTEXT INDEX ... FOR (p:Party) ON EACH [p.name]`, then `CALL db.index.fulltext.queryNodes('party_names', 'SEMMELRITH~ JOHN~')`) to find them: the earlier buyers of every link are indexed, each later seller is searched word by word with fuzziness, and the best score is normalised by how well the buyer's own name matches itself (so it does not depend on the size of the index). A similarity of at least 0.5 records `(:Party)-[:PROBABLY_SAME {score, method}]->(:Party)` in the graph.
+
+| On the 75 links the chain rule flagged (30 false alarms, 45 real breaks) | False alarms pre-sorted "probable same party" | Real breaks wrongly sorted that way |
+|---|---|---|
+| Gemini annotation (earlier result) | 27 of 30 | 2 of 45 |
+| **Relate full-text search**, two-fold cross-validation (threshold picked on one half, scored on the other) | **29 of 30** | 2 of 45 |
+| Relate full-text search, whole sample at the shipped threshold (in-sample, so optimistic) | 30 of 30 | 2 of 45 |
+
+Raw counts: `results/namesearch.json`; rerun with `uv run python -m vestigium.namesearch bench` (needs the local `data/philly_raw` names, which are never committed). The search **never clears a flag**: the rules still decide, so a real break that scores as a probable variant stays flagged, and the search only decides which flags a person checks first. It is free, instant and deterministic, where the Gemini annotation costs an API call per flag. It does not bridge abbreviations such as "Wm." / "William" (too far apart for fuzzy matching); that miss is still open. The sample is small (75 flagged links, one labeller), so treat the percentages as indicative.

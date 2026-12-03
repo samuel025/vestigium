@@ -46,7 +46,7 @@ WHERE later.effective <= date($as_of) AND later.recorded <= date($known)
 RETURN DISTINCT later.id
 ```
 
-Relate gives us: no server, transactions for "what if", `read_only=True` (Relate itself refuses a write), the same engine in the browser, and real openCypher (nested `EXISTS { }`, pattern comprehensions, `FOLLOWS*`, `duration('P90D')`).
+Relate gives us: no server, transactions for "what if", full-text search with fuzzy matching for name variants, `read_only=True` (Relate itself refuses a write), the same engine in the browser, and real openCypher (nested `EXISTS { }`, pattern comprehensions, `FOLLOWS*`, `duration('P90D')`).
 
 ![The graph lab: hover a sale to see its neighbours and the rule that fired; replay the history; show the damage](docs/img/graph-lab.png)
 
@@ -74,6 +74,7 @@ More: your jurisdiction's rules (`uv run python -m vestigium.packs check packs/e
 ## Results
 
 - **Real records first.** The unchanged engine checked 30,803 real deeds (about 10,000 properties) from New York and Philadelphia; 445 sales have no record anywhere in the register of how the seller got the property. Against 150 blind human labels it caught **45 of 45** real breaks with 30 false alarms, all register typos; with the AI only *annotating* each flag, 27 of the 30 arrive labelled "probable spelling variant". [Real records →](docs/real-records.md)
+- **Relate's full-text search fixes our biggest weakness.** The 30 false alarms on real records were all the same person written differently ("SEMMELRITH"/"SEMMELROTH"). A fuzzy full-text index over the earlier buyers' names pre-sorts them as *probable same party* (recorded in the graph as `PROBABLY_SAME`): **29 of 30** pre-sorted in a two-fold cross-validation (Gemini annotation: 27), and 2 of the 45 real breaks wrongly sorted (Gemini: 2), with no AI call, deterministic and instant. The search never clears a flag; the rules still decide. [Details →](docs/real-records.md#name-variants-solved-with-relate-search)
 - **A graph alone does not make an agent reliable; a graph with deterministic checks does.** Same model and evidence, 3 repeats: documents only 55.8%, graph + the agent's own Cypher 54.2% (at 39× the tokens), graph + the rule engine **100%**. On the hard tier: 72.5% / 48.3% / **100%**. [Full benchmark →](docs/benchmark.md)
 - **Every part earns its place** (`uv run python -m vestigium.ablate`, offline): without the six power-of-attorney rules 44 of 138 cases are wrongly called clean; without the `FOLLOWS` walk 211 later owners are never told they are affected; without the second date the register window cannot be represented; reading a scan once instead of twice doubles the silent wrong verdicts on poor photos.
 - **The freeze, in one line:** the rules were committed (`c1f06c0`) and hashed before the hard tier was written (`0cfb313`, 75 seconds later); the benchmark refuses to score if the hash changes. [How →](docs/benchmark.md#how-the-rules-were-frozen)
