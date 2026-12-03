@@ -23,6 +23,7 @@ Buying a home or a used car is the biggest purchase most people make, and both r
 | on **30,803 real public deeds**, against blind human labels | caught **45 of 45** real breaks in the chain |
 | against an AI agent reading the same documents | rule-backed agent **100%** vs **56%**; **0** defective chains called clean (plain agent: 1 in 3) |
 | on 40 harder cases written *after* the [rules were frozen and hashed](docs/benchmark.md#how-the-rules-were-frozen) | **100% in all 3 repeats**; plain agent said "clean" on a missing record **18 of 18** times |
+| register typos, the one weakness the blind test found | **29 of 30** false alarms pre-sorted as "probable same party" by Relate's own full-text search, with no AI call |
 | on two model families (Gemini, Gemma) | **100%** with the rules, on both tiers |
 | on 48 cases written by an independent author | **95.8%**, **0** defective chains called clean, abstained on every missing record |
 | on 1,600 fresh cases and 1,440 invariance checks | **0** misses, **0** failures |
@@ -45,6 +46,8 @@ MATCH (later:Transfer)-[:FOLLOWS*1..60]->(t:Transfer {id:$t})
 WHERE later.effective <= date($as_of) AND later.recorded <= date($known)
 RETURN DISTINCT later.id
 ```
+
+**Relate search, not just Relate queries.** Real registers misspell people: "SEMMELRITH" in one deed, "SEMMELROTH" in the next, and the chain rule rightly flags it. Instead of asking an AI, we put the earlier buyers behind a **Relate full-text index** and search each seller with `queryNodes('party_names', 'SEMMELRITH~ JOHN~')`. Fuzzy matching finds the same person, and the graph records it as a `PROBABLY_SAME` edge. On the blind-labelled real links that sorted **29 of the 30 false alarms** (cross-validated) in milliseconds, free, and the rules still decide: a flag is never cleared, only ordered for a human. [Numbers and caveats →](docs/real-records.md#name-variants-solved-with-relate-search)
 
 Relate gives us: no server, transactions for "what if", full-text search with fuzzy matching for name variants, `read_only=True` (Relate itself refuses a write), the same engine in the browser, and real openCypher (nested `EXISTS { }`, pattern comprehensions, `FOLLOWS*`, `duration('P90D')`).
 
@@ -74,7 +77,7 @@ More: your jurisdiction's rules (`uv run python -m vestigium.packs check packs/e
 ## Results
 
 - **Real records first.** The unchanged engine checked 30,803 real deeds (about 10,000 properties) from New York and Philadelphia; 445 sales have no record anywhere in the register of how the seller got the property. Against 150 blind human labels it caught **45 of 45** real breaks with 30 false alarms, all register typos; with the AI only *annotating* each flag, 27 of the 30 arrive labelled "probable spelling variant". [Real records →](docs/real-records.md)
-- **Relate's full-text search fixes our biggest weakness.** The 30 false alarms on real records were all the same person written differently ("SEMMELRITH"/"SEMMELROTH"). A fuzzy full-text index over the earlier buyers' names pre-sorts them as *probable same party* (recorded in the graph as `PROBABLY_SAME`): **29 of 30** pre-sorted in a two-fold cross-validation (Gemini annotation: 27), and 2 of the 45 real breaks wrongly sorted (Gemini: 2), with no AI call, deterministic and instant. The search never clears a flag; the rules still decide. [Details →](docs/real-records.md#name-variants-solved-with-relate-search)
+- **Relate's full-text search fixes our biggest weakness.** The 30 false alarms were all register typos; fuzzy full-text search pre-sorts **29 of 30** as probable same party (Gemini annotation: 27), 2 of 45 real breaks wrongly sorted in both, deterministic and free. [Details →](docs/real-records.md#name-variants-solved-with-relate-search)
 - **A graph alone does not make an agent reliable; a graph with deterministic checks does.** Same model and evidence, 3 repeats: documents only 55.8%, graph + the agent's own Cypher 54.2% (at 39× the tokens), graph + the rule engine **100%**. On the hard tier: 72.5% / 48.3% / **100%**. [Full benchmark →](docs/benchmark.md)
 - **Every part earns its place** (`uv run python -m vestigium.ablate`, offline): without the six power-of-attorney rules 44 of 138 cases are wrongly called clean; without the `FOLLOWS` walk 211 later owners are never told they are affected; without the second date the register window cannot be represented; reading a scan once instead of twice doubles the silent wrong verdicts on poor photos.
 - **The freeze, in one line:** the rules were committed (`c1f06c0`) and hashed before the hard tier was written (`0cfb313`, 75 seconds later); the benchmark refuses to score if the hash changes. [How →](docs/benchmark.md#how-the-rules-were-frozen)
