@@ -62,7 +62,7 @@ git clone https://github.com/samuel025/vestigium && cd vestigium
 uv sync
 uv run python -m vestigium.cli prop-014          # first result: DEFECTIVE at T5, the proof, the 7 later sales, the fix
 uv run python -m vestigium.serve                 # the app at http://127.0.0.1:8000/app.html (paste or upload your own documents)
-uv run pytest -q                                 # 97 tests, no network
+uv run pytest -q                                 # 97 tests, no network (every claim's command: docs/reproduce.md)
 ```
 
 See Relate running in 10 seconds: `uv run python -m vestigium.inspect_store "MATCH (t:Transfer)-[:ACTED_UNDER]->(a:Authority) RETURN t.id AS sale, a.id AS authority, a.valid_to AS expired"` prints `T5 · AU1 · 2019-01-17`: sale T5 acted under a power of attorney that expired before it was signed.
@@ -94,6 +94,6 @@ Underneath, Vestigium is a general provenance, authority and encumbrance engine.
 
 ## More
 
-[Full write-up](docs/full-writeup.md) · [Benchmark](docs/benchmark.md) · [Real records](docs/real-records.md) · [The rules](docs/rules.md) · [Reading documents and scans](docs/reading-documents.md) · [Graph lab, MCP and the code](docs/using-it.md) · [Demo script](DEMO_SCRIPT.md)
+[Reproduce each claim](docs/reproduce.md) · [Full write-up](docs/full-writeup.md) · [Benchmark](docs/benchmark.md) · [Real records](docs/real-records.md) · [The rules](docs/rules.md) · [Reading documents and scans](docs/reading-documents.md) · [Graph lab, MCP and the code](docs/using-it.md) · [Demo script](DEMO_SCRIPT.md)
 
 **Built with** Relate (`relate-db`, `@relate/relate-wasm`) · Python · Google Gemini and Gemma · NYC Open Data and OpenDataPhilly · Firecrawl (one-off NYC download) · Claude Code. **License** MIT, see [`LICENSE`](LICENSE).

@@ -40,24 +40,30 @@ Everything runs offline except the LLM parts (benchmark arms A to C, the Gemini 
 ## Layout
 
 ```
-vestigium/rules.py        rule packs (Cypher)          vestigium/engine.py       load graph, run checks, verdict
-vestigium/generator.py    seeded cases + answer key    vestigium/whatif.py       "what would fix it"
-vestigium/proof.py        minimal proof sets           vestigium/metamorphic.py  invariance + fresh-seed checks
-vestigium/dossier.py      full-fidelity dossier text   vestigium/extract.py      readers (regex, Gemini) + graph assembler
-vestigium/intake.py       paste a dossier -> verdict   vestigium/scan.py         PDFs and photos -> text + confidence
-vestigium/mcp_server.py   MCP tools                    vestigium/serve.py        local server: UI + paste + upload
-vestigium/arms.py         benchmark arms A-D           vestigium/bench.py        scoring + report (resumable)
-vestigium/intake_bench.py extraction benchmark         vestigium/scan_bench.py   scan benchmark (resumable)
+vestigium/rules.py        the 18 rules (Cypher), frozen   vestigium/engine.py       load graph, run checks, verdict (frozen)
+vestigium/packs.py        jurisdiction rule packs (TOML)  vestigium/whatif.py       "what would fix it" (Relate transaction, rolled back)
+vestigium/ledger.py       investigations, findings and reviews kept in the graph
+vestigium/namesearch.py   Relate full-text fuzzy search for register name variants
+vestigium/ablate.py       switch one part off, measure what breaks
+vestigium/generator.py    seeded cases + answer key       vestigium/proof.py        minimal proof sets
+vestigium/metamorphic.py  invariance + fresh-seed checks  vestigium/dossier.py      full-fidelity dossier text
+vestigium/extract.py      readers (regex, Gemini) + graph assembler
+vestigium/intake.py       paste a dossier -> verdict      vestigium/scan.py         PDFs and photos -> text + confidence
+vestigium/mcp_server.py   MCP tools                      vestigium/serve.py        local server: UI + paste + upload
+vestigium/arms.py         benchmark arms A-D              vestigium/bench.py        scoring + report (resumable)
+vestigium/indep.py        independent-author benchmark    vestigium/real_bench.py   blind-label benchmark on real records
+vestigium/intake_bench.py extraction benchmark            vestigium/scan_bench.py   scan benchmark (resumable)
 vestigium/graphlab.py     read-only Cypher, remove-a-relationship experiments
-vestigium/acris.py        real NYC deeds (ACRIS) -> graph -> rules
-vestigium/philly.py       real Philadelphia deeds -> graph -> rules
-vestigium/llm.py          Gemini wrapper: key rotation, pacing, tool loop, vision
-demo/index.html           overview / landing page      demo/app.html             the app
-demo/data.js, bench.js    exported data (real.js: the anonymised real lots)                vestigium.rl              persistent Relate store
-results/heldout.jsonl     raw answers, call counts     results/traces.jsonl      full transcripts, 12 showcase cases
-results/intake.jsonl      extraction runs              results/scan_x2/           scan benchmark (double read)
-answer_key.json           planted errors, all 80 cases docs/img/                  screenshots used above
+vestigium/acris.py        real NYC deeds (ACRIS)          vestigium/philly.py       real Philadelphia deeds
+vestigium/build_store.py  builds vestigium.rl             vestigium/build_real_store.py   builds vestigium_real.rl
+vestigium/inspect_store.py  open and query the .rl files  vestigium/llm.py          Gemini wrapper: key rotation, pacing, tool loop, vision
+demo/index.html           overview / landing page         demo/app.html             the app (tour, live Relate, Names search)
+demo/relate/              Relate compiled to WebAssembly  demo/data.js, bench.js, real.js   exported data (real.js: the anonymised real lots)
+vestigium.rl              persistent store: the demo house + its ledger     vestigium_real.rl   74 anonymised real lots + their ledger
+results/                  raw runs behind every number    answer_key.json           planted errors, all 80 cases
+scripts/                  browser-engine parity check     docs/img/                 screenshots
 ```
+
 
 
 ## The investigation ledger
