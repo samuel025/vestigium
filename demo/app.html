@@ -68,9 +68,9 @@ nav select{flex:0 1 230px;min-width:0}@media(max-width:700px){nav select{flex:1 
 .qa b{font-weight:600}.qa .y{color:var(--ok)}.qa .n{color:var(--bad)}.qa .w{color:var(--gap)}
 
 /* ---- layout ---- */
-.grid{display:grid;grid-template-columns:minmax(0,1fr) 410px;grid-template-areas:"chain proof" "graph graph" "time time" "agents agents" "bench bench";gap:18px;align-items:start}
-@media(max-width:1060px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"chain" "proof" "graph" "time" "agents" "bench"}}
-.a-chain{grid-area:chain}.a-proof{grid-area:proof;align-self:start}.a-time{grid-area:time}.a-agents{grid-area:agents}.a-bench{grid-area:bench}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 410px;grid-template-areas:"chain proof" "graph graph" "time time" "search search" "agents agents" "bench bench";gap:18px;align-items:start}
+@media(max-width:1060px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"chain" "proof" "graph" "time" "search" "agents" "bench"}}
+.a-chain{grid-area:chain}.a-proof{grid-area:proof;align-self:start}.a-time{grid-area:time}.a-search{grid-area:search}.a-agents{grid-area:agents}.a-bench{grid-area:bench}
 @media(max-width:1060px){.a-proof{position:static}}
 .card{background:var(--panel);border-radius:20px;padding:22px 24px;box-shadow:var(--key)}
 .card h2{font:500 11px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:0 0 6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
@@ -285,6 +285,13 @@ section[id],.card[id],.cy[id]{scroll-margin-top:84px}
 .whatif .wirow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.whatif input[type=date]{background:var(--panel);color:var(--tx);border:0;border-radius:10px;padding:8px 10px;font:500 13px var(--mono);box-shadow:var(--key);color-scheme:dark}
 .whatif .wiout{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--panel);font-size:13.5px;line-height:1.55;animation:ltin .3s both}
 .whatif .wiout .ms{font:400 11.5px var(--mono);color:var(--dim);display:block;margin-top:4px}
+.nsgrid .eyebrow{margin-bottom:8px}.nsgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:26px;align-items:start}@media(max-width:860px){.nsgrid{grid-template-columns:1fr}}
+.nsnames{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.nsnames span{font:500 12.5px var(--mono);padding:6px 10px;border-radius:9px;background:var(--well);box-shadow:0 0 0 1px var(--line);color:var(--mut);transition:box-shadow .25s,color .25s,background .25s}.nsnames span.hit{color:var(--tx);background:var(--panel);box-shadow:0 0 0 1px var(--hi)}
+.nsin{flex:1 1 220px;min-width:0;background:var(--panel);color:var(--tx);border:0;border-radius:10px;padding:10px 12px;font:500 14px var(--mono);box-shadow:var(--key)}
+.nschips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.nschips button{font:500 12px var(--sans,inherit);padding:6px 11px;border-radius:9999px;border:0;cursor:pointer;background:var(--well);color:var(--mut);box-shadow:0 0 0 1px var(--line)}.nschips button:hover{color:var(--hi)}
+.nsrow{display:flex;align-items:center;gap:12px;padding:6px 0;font:500 13px var(--mono)}.nsrow .bar{flex:1;height:8px;border-radius:5px;background:var(--well);overflow:hidden;max-width:220px}.nsrow .bar i{display:block;height:100%;background:var(--hi);transform-origin:left;animation:nsgrow .5s both}.nsrow.top .bar i{background:#7ee0c3}.nsrow .v{min-width:44px;text-align:right}@keyframes nsgrow{from{transform:scaleX(0)}}
+.nsverdict{margin:10px 0 6px;padding:10px 12px;border-radius:10px;background:var(--panel);font-size:13.5px;line-height:1.5;animation:ltin .3s both}
+.nscy{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--well);font:400 11.5px var(--mono);color:var(--dim);white-space:pre-wrap;overflow-x:auto}
 .livebadge{font-size:11.5px;color:var(--mut,#9aa3b2);padding:6px 2px 8px}.livebadge b{color:var(--hi,#7ee0c3)}.livebadge .ok{color:#7ee0c3}.livebadge .no{color:#ff8a80}
 </style></head><body>
 <div class="atmo"><i class="b1"></i><i class="b2"></i><i class="c1"></i></div>
@@ -295,6 +302,7 @@ section[id],.card[id],.cy[id]{scroll-margin-top:84px}
   <a class="navl" data-sec="graphcard" href="#graphcard">Graph</a>
   <a class="navl" data-sec="cysec" href="#cysec">Cypher</a>
   <a class="navl" data-sec="timecard" href="#timecard">Time</a>
+  <a class="navl" data-sec="searchcard" href="#searchcard">Names</a>
   <a class="navl" data-sec="racecard" href="#racecard">Evidence</a>
   <span class="sp"></span>
   <div class="seg"><button id="pp" class="on">Property</button><button id="pv">Vehicle</button><button id="pr" title="Real public NYC deeds, anonymised">Real</button></div>
@@ -412,6 +420,18 @@ section[id],.card[id],.cy[id]{scroll-margin-top:84px}
     <div class="tchips" id="tchips"></div>
   </div>
 
+  <div class="card a-search" id="searchcard">
+    <h2>Names: Relate search <small>the same person, spelled differently</small></h2>
+    <p class="hint">Real registers misspell people, and the chain rule rightly flags a seller who is not the previous buyer. Relate's <b>full-text index with fuzzy matching</b> finds the likely same person; the rules still decide, and a person checks the flags it sorts first. On real Philadelphia deeds it pre-sorted <b>29 of 30</b> false alarms. The names below are invented; real names never leave the repo owner's machine.</p>
+    <div class="nsgrid">
+      <div><div class="eyebrow">Earlier deeds: the buyers (indexed in Relate)</div><div class="nsnames" id="nsnames"></div></div>
+      <div><div class="eyebrow">A later deed: the seller</div>
+        <div class="wirow"><input id="nsin" class="nsin" spellcheck="false" aria-label="Seller name" value="SEMMELROTH JOHN"><button class="btn" id="nsgo">Search on Relate</button></div>
+        <div class="nschips" id="nschips"></div>
+        <div id="nsout"></div></div>
+    </div>
+  </div>
+
   <div class="card a-agents" id="racecard">
     <h2>Evidence: does an AI agent need the engine? <small>recorded runs, held-out set</small></h2><p class="hint">A documents-only agent next to one that can call the rule engine. Replay the second one step by step.</p>
     <div class="row" id="race"></div><div class="tools"><button id="trbtn" class="btn2" hidden>Replay the investigation</button></div><div id="trace"></div>
@@ -484,6 +504,26 @@ function wiRender(){const box=$('whatif'),w=wiSubject();if(!w||!window.RelateLiv
     $('wiout').innerHTML=`<div class="wiout">With the power of attorney valid until <b>${esc(v)}</b>${same?' (the record as filed)':''}: ${V(r.verdict)} ${r.findings.length?r.findings.map(f=>`<br><b>${esc(f.rule)}</b> @ ${esc(f.transfer)}: ${esc(f.detail||f.missing||'')}`).join(''):`<br>No rule fires: the signer was allowed to act on ${esc(t.effective)}.`}<span class="ms">Re-decided by Relate in your browser in ${r.ms} ms · ${cur.nodes.length} nodes, ${cur.rels.length} relationships rebuilt, ${labRules().length} rules run</span></div>`};
   $('wid').onchange=go;$('wib1').onclick=()=>{$('wid').value=au.valid_to;go()};$('wib2').onclick=()=>{$('wid').value=t.effective;go()}}
 
+/* ---- names: Relate full-text search with fuzzy matching ---- */
+const NS_NAMES=['SEMMELRITH JOHN','ACME HOLDINGS LLC',"O'BRIEN PATRICK",'GARCIA MARIA','GARCIA JOSE','NGUYEN LINH','WILLIAMSON ROBERT','KOWALSKI ANNA','PETROVA OLGA'];
+const NS_EX=[['SEMMELROTH JOHN','a typo in the register'],['OBRIEN PATRICK J','punctuation and a middle initial'],['GARCIA JOSE','one of several buyers'],['PETROV OLGA','a spelling variant'],['BROOKFIELD TRUST','a different party'],['WILLIAMSON ROBERTA','similar name: a relative? a person decides']];
+const NS_TH=0.5;
+function nsInit(){$('nsnames').innerHTML=NS_NAMES.map(n=>`<span data-n="${esc(n)}">${esc(n)}</span>`).join('');
+  $('nschips').innerHTML=NS_EX.map(([n,t])=>`<button data-q="${esc(n)}" title="${esc(t)}">${esc(n)}</button>`).join('');
+  $('nschips').onclick=e=>{const b=e.target.closest('button');if(b){$('nsin').value=b.dataset.q;nsGo()}};$('nsgo').onclick=nsGo;$('nsin').onkeydown=e=>{if(e.key==='Enter')nsGo()}}
+async function nsGo(){const seller=$('nsin').value;if(!window.RelateLive){$('nsout').innerHTML='<div class="cyerr">Relate is still loading in this tab; try again in a moment.</div>';return}
+  $('nsout').innerHTML='<div class="empty">Running on Relate…</div>';const r=await RelateLive.nameSearch(NS_NAMES,seller);
+  if(r.error){$('nsout').innerHTML=`<div class="cyerr">${esc(r.error)}</div>`;return}
+  const top=r.ranked[0],same=!!(top&&top.similarity>=NS_TH);
+  document.querySelectorAll('#nsnames span').forEach(s=>s.classList.toggle('hit',same&&s.dataset.n===top.name));
+  const t=r.trace;
+  $('nsout').innerHTML=`<div class="nsverdict">${same?`<b class="y">Probable same party:</b> <b>${esc(seller.toUpperCase())}</b> looks like <b>${esc(top.name)}</b>. The chain rule's flag stays, now sorted for a quick human check.`:`<b class="n">Different party:</b> no earlier buyer is close enough to <b>${esc(seller.toUpperCase())}</b>. The flag stays and means a real break.`}</div>`+
+   (r.ranked.length?r.ranked.map((h,i)=>`<div class="nsrow ${i===0&&same?'top':''}"><span style="flex:0 0 190px;overflow:hidden;text-overflow:ellipsis">${esc(h.name)}</span><span class="bar"><i style="width:${Math.min(100,Math.round(h.similarity*100))}%"></i></span><span class="v">${h.similarity.toFixed(2)}</span></div>`).join(''):'<div class="empty">Nothing in the index is within fuzzy range of that name.</div>')+
+   `<pre class="nscy">CALL db.index.fulltext.queryNodes('party_names', '${esc(r.query)}')\nYIELD node, score  // similarity = score ÷ the buyer's own score; probable same at ≥ ${NS_TH}</pre>`+
+   `<div class="livetrace"><div style="animation-delay:0ms"><i>▸</i><b>Full-text index built</b> over ${t.names} names in <b>${t.buildMs} ms</b></div><div style="animation-delay:260ms"><i>▸</i><b>Fuzzy query</b> answered in <b>${t.queryMs} ms</b></div><div style="animation-delay:520ms"><i>▸</i><b>Network requests while it ran: ${t.requests}</b></div></div>`}
+nsInit();
+addEventListener('relatelive',()=>{});
+
 /* ---- run it live on Relate / guided tour / section nav ---- */
 $('gR').onclick=()=>{if(L.removed)labRestore();const f=[...cur.result.findings,...cur.result.missing][0];$('cysec').scrollIntoView({block:'start',behavior:'smooth'});
   setTimeout(async()=>{await labTab(f?'rule:'+f.rule:'pre:chain');if(L.res&&L.res.rows&&L.res.rows.length){L.rowSel=0;cyTable();labDraw()}$('cysec').animate([{boxShadow:'0 0 0 2px var(--hi)'},{boxShadow:'0 0 0 0 transparent'}],{duration:1600})},350)};
@@ -502,7 +542,7 @@ function endTour(){$('tour').classList.remove('on');tourI=-1}
 $('tourgo').onclick=startTour;$('tx').onclick=endTour;
 $('tnext').onclick=()=>{if(tourI>=tourIds.length-1){endTour();return}tourI++;tourShow()};$('tback').onclick=()=>{if(tourI>0){tourI--;tourShow()}};
 addEventListener('keydown',e=>{if(tourI<0||/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||''))return;if(e.key==='Escape')endTour()});
-const SECS=['top','graphcard','cysec','timecard','racecard'];
+const SECS=['top','graphcard','cysec','timecard','searchcard','racecard'];
 document.querySelectorAll('nav .navl[data-sec]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=$(a.dataset.sec);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
 addEventListener('scroll',()=>{let cur_='top';const y=innerHeight*0.35;for(const id of SECS){const el=$(id);if(el&&el.getBoundingClientRect().top<y)cur_=id}
   document.querySelectorAll('nav .navl[data-sec]').forEach(a=>a.classList.toggle('on',a.dataset.sec===cur_))},{passive:true});

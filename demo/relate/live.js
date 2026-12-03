@@ -98,5 +98,22 @@ async function whatif(c, rules, edits) {
     findings: Object.values(r.found).map((f) => ({ rule: f.rule, transfer: f.transfer, kind: f.kind, detail: f.detail, missing: f.missing })) };
 }
 
-window.RelateLive = { run, removeEdge, whatif, warm: load };
+// Relate full-text search with fuzzy matching: which earlier buyer is this seller probably the same person as?
+const fuzzyQ = (n) => String(n).toUpperCase().replace(/[^A-Z0-9 ]/g, " ").split(/\s+/).filter((t) => t.length > 1).map((w) => w + "~").join(" ");
+async function nameSearch(names, seller) {
+  const Db = await load(), db = new Db(), t0 = performance.now(), r0 = reqs();
+  names.forEach((n, i) => wire(db, "CREATE (:Party {id:$i, name:$n})", { i: "p" + i, n }));
+  wire(db, "CREATE FULLTEXT INDEX party_names FOR (p:Party) ON EACH [p.name]");
+  const buildMs = Math.round(performance.now() - t0), q = fuzzyQ(seller);
+  if (!q) return { error: "Type a name first." };
+  const t1 = performance.now();
+  const hits = wire(db, "CALL db.index.fulltext.queryNodes('party_names', $q) YIELD node, score RETURN node.id AS id, node.name AS name, score ORDER BY score DESC LIMIT 5", { q }).rows;
+  const queryMs = Math.round(performance.now() - t1);
+  // the yardstick: how well each buyer's own name matches itself, so the score does not depend on the size of the index
+  const own = (h) => { const r = wire(db, "CALL db.index.fulltext.queryNodes('party_names', $q) YIELD node, score WHERE node.id = $id RETURN score", { q: fuzzyQ(h.name), id: h.id }).rows; return r.length ? r[0].score : 0; };
+  const ranked = hits.map((h) => { const o = own(h); return { name: h.name, score: h.score, similarity: o ? h.score / o : 0 }; }).sort((a, b) => b.similarity - a.similarity);
+  return { query: q, ranked, trace: { names: names.length, buildMs, queryMs, requests: reqs() - r0 } };
+}
+
+window.RelateLive = { run, removeEdge, whatif, nameSearch, warm: load };
 window.dispatchEvent(new Event("relatelive"));
